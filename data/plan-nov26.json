@@ -1,0 +1,523 @@
+{
+  "id": "nov26",
+
+  "_source": "Transcribed from PLAN.md Appendix A and Appendix B (Hybrid X Nutrition, November 2026). docs/plan-nov26.pdf is the source of truth; see _verify.",
+
+  "_verify": [
+    "TODO(verify) arroz-cubana: Appendix A says '1 vasito' of arroz integral with no weight; encoded as 80 g so the cereal swaps and the shopping totals reach it.",
+    "TODO(verify) extras.cena: Appendix A says 'yogur griego y fruta' with no amount; encoded as 125 g (one pot) so it totals on one line with almuerzo B's 150 g.",
+    "TODO(verify) pasta: boloñesa prints 'pasta trigo sarraceno*' and pasta caprese prints 'pasta*'; under the footnote both are the same product, so both use pasta-trigo-sarraceno.",
+    "TODO(verify) burger-cabra: the dish name says cabra but Appendix A lists '1 loncha havarti'; havarti kept, name kept verbatim.",
+    "TODO(verify) minutes: not in the plan. Estimated per dish (15-35); the Semana 'Rápidos' filter is <= 20.",
+    "TODO(verify) recipes: suggested steps written from each dish's own lines, not from the nutritionist.",
+    "TODO(verify) buyUnit: guesses for the 'al gusto' items (PLAN.md section 13); edit after the first shop.",
+    "TODO(verify) protein class: merluza, bacalao, caballa and atun-fresco are swap-only members, used by no dish, so 'pescado blanco' and 'pescado azul' have more than one option each.",
+    "TODO(verify) pavo: desayuno A (50 g) and almuerzo C (30 g braseado) are pavo-fiambre (lonchas); noquis-pavo (150 g) is pechuga. Only the pechuga swaps as a protein.",
+    "TODO(verify) garbanzo is grouped as carb (200 g next to 60 g of rice is the curry's hidrato) and hummus as protein.",
+    "TODO(question) garbanzos-curry: Appendix B prints protein 20 % but the dish has no protein line once garbanzo is a carb. Shares kept as printed; the Hoy legend should skip groups with no lines.",
+    "TODO(question) merienda: Appendix B prints 50/50 shares, but Plan.merienda is Line[] with no plate field (PLAN.md 5.1), so the shares are not stored. Phase 2 can derive equal shares from its two groups.",
+    "TODO(verify) desayuno B: Appendix B prints veg 0, so the veg key is left out of the plate."
+  ],
+
+  "ingredients": {
+    "pan-trigo-sarraceno": { "id": "pan-trigo-sarraceno", "name": "Pan de trigo sarraceno", "group": "carb", "aisle": "bakery", "glutenFree": true },
+    "pasta-trigo-sarraceno": { "id": "pasta-trigo-sarraceno", "name": "Pasta de trigo sarraceno", "group": "carb", "aisle": "pantry", "swap": "cereal", "glutenFree": true },
+    "arroz-basmati": { "id": "arroz-basmati", "name": "Arroz basmati", "group": "carb", "aisle": "pantry", "swap": "cereal", "glutenFree": true },
+    "arroz-integral": { "id": "arroz-integral", "name": "Arroz integral", "group": "carb", "aisle": "pantry", "swap": "cereal", "glutenFree": true },
+    "quinoa": { "id": "quinoa", "name": "Quinoa", "group": "carb", "aisle": "pantry", "swap": "cereal", "glutenFree": true },
+    "cuscus": { "id": "cuscus", "name": "Cuscús", "group": "carb", "aisle": "pantry", "swap": "cereal" },
+    "copos-avena": { "id": "copos-avena", "name": "Copos de avena sin gluten", "group": "carb", "aisle": "pantry", "glutenFree": true },
+    "tortitas-arroz-maiz": { "id": "tortitas-arroz-maiz", "name": "Tortitas de arroz o maíz", "group": "carb", "aisle": "pantry", "glutenFree": true },
+    "noquis": { "id": "noquis", "name": "Ñoquis", "group": "carb", "aisle": "pantry", "swap": "tuber" },
+    "patata": { "id": "patata", "name": "Patata", "group": "carb", "aisle": "produce", "swap": "tuber" },
+    "boniato": { "id": "boniato", "name": "Boniato", "group": "carb", "aisle": "produce", "swap": "tuber" },
+    "garbanzo": { "id": "garbanzo", "name": "Garbanzo cocido", "group": "carb", "aisle": "pantry", "glutenFree": true },
+
+    "ternera": { "id": "ternera", "name": "Ternera", "group": "protein", "aisle": "meat-fish", "swap": "protein" },
+    "pollo": { "id": "pollo", "name": "Pollo", "group": "protein", "aisle": "meat-fish", "swap": "protein" },
+    "lomo": { "id": "lomo", "name": "Cinta de lomo", "group": "protein", "aisle": "meat-fish", "swap": "protein" },
+    "pavo": { "id": "pavo", "name": "Pechuga de pavo", "group": "protein", "aisle": "meat-fish", "swap": "protein" },
+    "pavo-fiambre": { "id": "pavo-fiambre", "name": "Pavo en lonchas", "group": "protein", "aisle": "meat-fish" },
+    "salmon": { "id": "salmon", "name": "Salmón", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "oily" },
+    "caballa": { "id": "caballa", "name": "Caballa", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "oily" },
+    "atun-fresco": { "id": "atun-fresco", "name": "Atún fresco", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "oily" },
+    "dorada": { "id": "dorada", "name": "Dorada", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "white" },
+    "merluza": { "id": "merluza", "name": "Merluza", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "white" },
+    "bacalao": { "id": "bacalao", "name": "Bacalao", "group": "protein", "aisle": "meat-fish", "swap": "protein", "family": "white" },
+    "atun-lata": { "id": "atun-lata", "name": "Atún en lata", "group": "protein", "aisle": "pantry" },
+    "huevo": { "id": "huevo", "name": "Huevos", "group": "protein", "aisle": "dairy" },
+
+    "leche-desnatada": { "id": "leche-desnatada", "name": "Leche desnatada", "group": "protein", "aisle": "dairy" },
+    "yogur-griego": { "id": "yogur-griego", "name": "Yogur griego", "group": "protein", "aisle": "dairy" },
+    "yogur-proteina": { "id": "yogur-proteina", "name": "Yogur de proteína", "group": "protein", "aisle": "dairy" },
+    "hummus": { "id": "hummus", "name": "Hummus", "group": "protein", "aisle": "dairy" },
+    "havarti": { "id": "havarti", "name": "Havarti light", "group": "fat", "aisle": "dairy" },
+    "mozzarella-perlitas": { "id": "mozzarella-perlitas", "name": "Perlitas de mozzarella", "group": "fat", "aisle": "dairy" },
+    "mozzarella-bola": { "id": "mozzarella-bola", "name": "Mozzarella fresca", "group": "fat", "aisle": "dairy" },
+    "nata-ligera": { "id": "nata-ligera", "name": "Nata ligera", "group": "fat", "aisle": "dairy", "buyUnit": "brik" },
+    "tzatziki": { "id": "tzatziki", "name": "Salsa tzatziki", "group": "extra", "aisle": "dairy", "buyUnit": "tarrina" },
+
+    "aguacate": { "id": "aguacate", "name": "Aguacate", "group": "fat", "aisle": "produce" },
+    "platano": { "id": "platano", "name": "Plátano", "group": "veg", "aisle": "produce" },
+    "arandanos": { "id": "arandanos", "name": "Arándanos", "group": "veg", "aisle": "produce", "buyUnit": "tarrina" },
+    "fruta": { "id": "fruta", "name": "Fruta", "group": "veg", "aisle": "produce" },
+    "manzana": { "id": "manzana", "name": "Manzana", "group": "veg", "aisle": "produce", "buyUnit": "ud" },
+    "tomate": { "id": "tomate", "name": "Tomate", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "ud" },
+    "tomate-rosa": { "id": "tomate-rosa", "name": "Tomate rosa", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "ud" },
+    "cherry": { "id": "cherry", "name": "Tomates cherry", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "bandeja" },
+    "verduras": { "id": "verduras", "name": "Verduras", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "bandeja" },
+    "judia-verde": { "id": "judia-verde", "name": "Judía verde", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "bandeja" },
+    "trigueros": { "id": "trigueros", "name": "Espárragos trigueros", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "manojo" },
+    "cebolla": { "id": "cebolla", "name": "Cebolla", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "ud" },
+    "zanahoria": { "id": "zanahoria", "name": "Zanahoria", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "bolsa" },
+    "pimiento-rojo": { "id": "pimiento-rojo", "name": "Pimiento rojo", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "ud" },
+    "pepino": { "id": "pepino", "name": "Pepino", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "ud" },
+    "boletus": { "id": "boletus", "name": "Boletus", "group": "veg", "aisle": "produce", "swap": "veg", "buyUnit": "bandeja" },
+    "albahaca": { "id": "albahaca", "name": "Albahaca", "group": "extra", "aisle": "produce", "buyUnit": "maceta" },
+    "pisto": { "id": "pisto", "name": "Pisto", "group": "veg", "aisle": "pantry", "buyUnit": "bote" },
+
+    "salsa-tomate": { "id": "salsa-tomate", "name": "Salsa de tomate", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "oregano": { "id": "oregano", "name": "Orégano", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "mostaza": { "id": "mostaza", "name": "Mostaza", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "miel": { "id": "miel", "name": "Miel", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "aove": { "id": "aove", "name": "AOVE", "group": "extra", "aisle": "pantry", "buyUnit": "botella" },
+    "comino": { "id": "comino", "name": "Comino", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "curry": { "id": "curry", "name": "Curry", "group": "extra", "aisle": "pantry", "buyUnit": "bote" },
+    "nueces": { "id": "nueces", "name": "Nueces", "group": "fat", "aisle": "pantry" },
+    "crema-cacahuete": { "id": "crema-cacahuete", "name": "Crema de cacahuete", "group": "fat", "aisle": "pantry" }
+  },
+
+  "swapClasses": [
+    {
+      "id": "protein",
+      "members": {
+        "ternera": { "factor": 1 },
+        "pollo": { "factor": 1 },
+        "lomo": { "factor": 1 },
+        "pavo": { "factor": 1 },
+        "salmon": { "factor": 1 },
+        "caballa": { "factor": 1 },
+        "atun-fresco": { "factor": 1 },
+        "merluza": { "factor": 1, "addG": 50 },
+        "dorada": { "factor": 1, "addG": 50 },
+        "bacalao": { "factor": 1, "addG": 50 }
+      }
+    },
+    {
+      "id": "cereal",
+      "members": {
+        "pasta-trigo-sarraceno": { "factor": 1 },
+        "arroz-basmati": { "factor": 1 },
+        "arroz-integral": { "factor": 1 },
+        "quinoa": { "factor": 1 },
+        "cuscus": { "factor": 1 }
+      }
+    },
+    {
+      "id": "tuber",
+      "members": {
+        "patata": { "factor": 1 },
+        "noquis": { "factor": 0.5 },
+        "boniato": { "factor": 0.75 }
+      }
+    },
+    {
+      "id": "veg",
+      "members": {
+        "verduras": {},
+        "judia-verde": {},
+        "trigueros": {},
+        "cebolla": {},
+        "zanahoria": {},
+        "pimiento-rojo": {},
+        "pepino": {},
+        "boletus": {},
+        "tomate": {},
+        "tomate-rosa": {},
+        "cherry": {}
+      }
+    }
+  ],
+
+  "breakfast": [
+    {
+      "id": "A",
+      "name": "Pan con pavo y havarti",
+      "short": "Pavo",
+      "lines": [
+        { "ingredient": "pan-trigo-sarraceno", "qty": 80, "unit": "g" },
+        { "ingredient": "pavo-fiambre", "qty": 50, "unit": "g" },
+        { "ingredient": "havarti", "qty": 1, "unit": "ud", "note": "1 loncha" },
+        { "ingredient": "tomate", "qty": null, "unit": "free" },
+        { "ingredient": "aove", "qty": null, "unit": "free" }
+      ],
+      "plate": { "veg": 15, "protein": 25, "carb": 40, "fat": 20 }
+    },
+    {
+      "id": "B",
+      "name": "Pan con huevos y aguacate",
+      "short": "Huevos",
+      "lines": [
+        { "ingredient": "pan-trigo-sarraceno", "qty": 80, "unit": "g" },
+        { "ingredient": "huevo", "qty": 2, "unit": "ud" },
+        { "ingredient": "aguacate", "qty": 0.5, "unit": "ud", "note": "medio" },
+        { "ingredient": "aove", "qty": null, "unit": "free" }
+      ],
+      "plate": { "protein": 30, "carb": 40, "fat": 30 }
+    },
+    {
+      "id": "C",
+      "name": "Porridge de plátano",
+      "short": "Porridge",
+      "lines": [
+        { "ingredient": "leche-desnatada", "qty": 300, "unit": "ml" },
+        { "ingredient": "copos-avena", "qty": 50, "unit": "g" },
+        { "ingredient": "platano", "qty": 1, "unit": "ud" },
+        { "ingredient": "arandanos", "qty": null, "unit": "free" },
+        { "ingredient": "crema-cacahuete", "qty": 20, "unit": "g" }
+      ],
+      "plate": { "veg": 30, "protein": 20, "carb": 35, "fat": 15 }
+    }
+  ],
+
+  "snack": [
+    {
+      "id": "A",
+      "name": "Zanahoria con hummus",
+      "short": "Hummus",
+      "lines": [
+        { "ingredient": "zanahoria", "qty": null, "unit": "free", "note": "en palitos" },
+        { "ingredient": "hummus", "qty": 50, "unit": "g" }
+      ],
+      "plate": { "veg": 55, "protein": 45 }
+    },
+    {
+      "id": "B",
+      "name": "Yogur griego con fruta y nueces",
+      "short": "Yogur",
+      "lines": [
+        { "ingredient": "yogur-griego", "qty": 150, "unit": "g" },
+        { "ingredient": "fruta", "qty": 1, "unit": "ud", "note": "variada" },
+        { "ingredient": "nueces", "qty": 20, "unit": "g", "note": "picadas" },
+        { "ingredient": "miel", "qty": null, "unit": "free", "note": "un chorrito" }
+      ],
+      "plate": { "veg": 35, "protein": 45, "fat": 20 }
+    },
+    {
+      "id": "C",
+      "name": "Tortitas con pavo y plátano",
+      "short": "Tortitas",
+      "lines": [
+        { "ingredient": "tortitas-arroz-maiz", "qty": 2, "unit": "ud" },
+        { "ingredient": "pavo-fiambre", "qty": 30, "unit": "g", "note": "braseado" },
+        { "ingredient": "platano", "qty": 1, "unit": "ud" }
+      ],
+      "plate": { "veg": 40, "protein": 25, "carb": 35 }
+    }
+  ],
+
+  "merienda": [
+    { "ingredient": "yogur-proteina", "qty": 1, "unit": "ud" },
+    { "ingredient": "fruta", "qty": 1, "unit": "ud" }
+  ],
+
+  "extras": {
+    "comida": [
+      { "ingredient": "fruta", "qty": 1, "unit": "ud" }
+    ],
+    "cena": [
+      { "ingredient": "yogur-griego", "qty": 125, "unit": "g", "note": "un yogur" },
+      { "ingredient": "fruta", "qty": 1, "unit": "ud" }
+    ]
+  },
+
+  "dishes": [
+    {
+      "id": "bolonesa",
+      "name": "Boloñesa",
+      "slot": "comida",
+      "defaultDay": 0,
+      "minutes": 20,
+      "lines": [
+        { "ingredient": "pasta-trigo-sarraceno", "qty": 80, "unit": "g" },
+        { "ingredient": "ternera", "qty": 150, "unit": "g", "note": "picada" },
+        { "ingredient": "salsa-tomate", "qty": null, "unit": "free" },
+        { "ingredient": "oregano", "qty": null, "unit": "free" },
+        { "ingredient": "verduras", "qty": null, "unit": "free", "note": "al gusto" }
+      ],
+      "plate": { "veg": 35, "protein": 35, "carb": 30 },
+      "recipe": [
+        "Pon agua con sal a hervir y cuece la pasta el tiempo que indique el paquete.",
+        "Dora la ternera picada en una sartén con un hilo de AOVE, sin removerla demasiado.",
+        "Añade la salsa de tomate y el orégano y deja que reduzca cinco minutos.",
+        "Saltea las verduras que tengas y mézclalo todo con la pasta escurrida."
+      ]
+    },
+    {
+      "id": "pollo-mostaza",
+      "name": "Pollo a la mostaza con arroz",
+      "slot": "comida",
+      "defaultDay": 1,
+      "minutes": 25,
+      "lines": [
+        { "ingredient": "pollo", "qty": 150, "unit": "g" },
+        { "ingredient": "mostaza", "qty": null, "unit": "free" },
+        { "ingredient": "miel", "qty": null, "unit": "free" },
+        { "ingredient": "arroz-basmati", "qty": 80, "unit": "g" },
+        { "ingredient": "verduras", "qty": null, "unit": "free", "note": "al gusto" }
+      ],
+      "plate": { "veg": 35, "protein": 35, "carb": 30 },
+      "recipe": [
+        "Mezcla la mostaza con la miel y un poco de agua para la salsa.",
+        "Marca el pollo a fuego fuerte y baja el fuego cuando esté dorado.",
+        "Añade la salsa y deja que espese alrededor del pollo.",
+        "Cuece el arroz basmati y sirve con la verdura al gusto."
+      ]
+    },
+    {
+      "id": "lomo-patata-judia",
+      "name": "Cinta de lomo, patata y judía verde",
+      "slot": "comida",
+      "defaultDay": 2,
+      "minutes": 30,
+      "lines": [
+        { "ingredient": "lomo", "qty": 150, "unit": "g" },
+        { "ingredient": "patata", "qty": 150, "unit": "g" },
+        { "ingredient": "judia-verde", "qty": null, "unit": "free", "note": "al gusto" }
+      ],
+      "plate": { "veg": 35, "protein": 35, "carb": 30 },
+      "recipe": [
+        "Cuece la patata en dados con la judía verde hasta que estén tiernas.",
+        "Mientras, haz la cinta de lomo a la plancha, vuelta y vuelta.",
+        "Saltea la patata y la judía un minuto en la misma sartén.",
+        "Sirve con sal, pimienta y un hilo de AOVE."
+      ]
+    },
+    {
+      "id": "noquis-pisto",
+      "name": "Ñoquis con pisto y huevo",
+      "slot": "comida",
+      "defaultDay": 3,
+      "minutes": 20,
+      "lines": [
+        { "ingredient": "noquis", "qty": 200, "unit": "g" },
+        { "ingredient": "pisto", "qty": null, "unit": "free", "note": "casero o comercial" },
+        { "ingredient": "huevo", "qty": 2, "unit": "ud", "note": "a la plancha" }
+      ],
+      "plate": { "veg": 35, "protein": 25, "carb": 40 },
+      "recipe": [
+        "Cuece los ñoquis: están listos cuando suben a la superficie.",
+        "Calienta el pisto en una sartén amplia.",
+        "Añade los ñoquis escurridos al pisto y mezcla con cuidado.",
+        "Haz los huevos a la plancha y ponlos por encima."
+      ]
+    },
+    {
+      "id": "pasta-caprese",
+      "name": "Pasta caprese",
+      "slot": "comida",
+      "defaultDay": 4,
+      "minutes": 20,
+      "lines": [
+        { "ingredient": "pasta-trigo-sarraceno", "qty": 80, "unit": "g" },
+        { "ingredient": "ternera", "qty": 150, "unit": "g" },
+        { "ingredient": "cherry", "qty": null, "unit": "free", "note": "salteados" },
+        { "ingredient": "mozzarella-perlitas", "qty": 40, "unit": "g" },
+        { "ingredient": "albahaca", "qty": null, "unit": "free" }
+      ],
+      "plate": { "veg": 28, "protein": 30, "carb": 30, "fat": 12 },
+      "recipe": [
+        "Cuece la pasta al dente y reserva un poco del agua de cocción.",
+        "Saltea los cherrys hasta que se abran y salpimienta.",
+        "Haz la ternera a la plancha y córtala en tiras.",
+        "Mezcla la pasta con los cherrys y añade las perlitas y la albahaca fuera del fuego."
+      ]
+    },
+    {
+      "id": "contramuslo-boniato",
+      "name": "Contramuslo de pollo y boniato",
+      "slot": "comida",
+      "defaultDay": 5,
+      "minutes": 35,
+      "lines": [
+        { "ingredient": "pollo", "qty": 150, "unit": "g", "note": "contramuslo, a la plancha" },
+        { "ingredient": "boniato", "qty": 120, "unit": "g" },
+        { "ingredient": "trigueros", "qty": null, "unit": "free" }
+      ],
+      "plate": { "veg": 35, "protein": 40, "carb": 25 },
+      "recipe": [
+        "Corta el boniato en gajos y ásalo 25 minutos a 200 °C, o 18 en airfryer.",
+        "Salpimienta el contramuslo y hazlo a la plancha, primero por el lado de la piel.",
+        "Saltea los trigueros con AOVE y una pizca de sal.",
+        "Deja reposar el pollo dos minutos antes de cortarlo."
+      ]
+    },
+    {
+      "id": "garbanzos-curry",
+      "name": "Garbanzos al curry y verduras",
+      "slot": "comida",
+      "defaultDay": 6,
+      "minutes": 30,
+      "lines": [
+        { "ingredient": "garbanzo", "qty": 200, "unit": "g", "note": "cocido" },
+        { "ingredient": "arroz-basmati", "qty": 60, "unit": "g" },
+        { "ingredient": "cebolla", "qty": null, "unit": "free" },
+        { "ingredient": "zanahoria", "qty": null, "unit": "free" },
+        { "ingredient": "pimiento-rojo", "qty": null, "unit": "free" },
+        { "ingredient": "nata-ligera", "qty": null, "unit": "free", "note": "un toque" },
+        { "ingredient": "comino", "qty": null, "unit": "free" },
+        { "ingredient": "curry", "qty": null, "unit": "free" }
+      ],
+      "plate": { "veg": 35, "protein": 20, "carb": 40, "fat": 5 },
+      "recipe": [
+        "Pocha la cebolla, la zanahoria y el pimiento rojo en dados pequeños.",
+        "Añade el comino y el curry y deja que se tuesten unos segundos.",
+        "Incorpora los garbanzos escurridos y un vaso de agua, y cuece diez minutos.",
+        "Termina con un toque de nata ligera y sirve con el arroz basmati."
+      ]
+    },
+    {
+      "id": "arroz-cubana",
+      "name": "Arroz a la cubana",
+      "slot": "cena",
+      "defaultDay": 0,
+      "minutes": 25,
+      "lines": [
+        { "ingredient": "arroz-integral", "qty": 80, "unit": "g", "note": "1 vasito" },
+        { "ingredient": "lomo", "qty": 120, "unit": "g" },
+        { "ingredient": "huevo", "qty": 2, "unit": "ud", "note": "a la plancha" },
+        { "ingredient": "salsa-tomate", "qty": null, "unit": "free" },
+        { "ingredient": "verduras", "qty": null, "unit": "free", "note": "al gusto" }
+      ],
+      "plate": { "veg": 25, "protein": 40, "carb": 35 },
+      "recipe": [
+        "Cuece el arroz integral: necesita unos 25 minutos.",
+        "Calienta la salsa de tomate aparte.",
+        "Haz la cinta de lomo a la plancha y después los huevos.",
+        "Monta el arroz con el tomate, el lomo y los huevos por encima."
+      ]
+    },
+    {
+      "id": "dorada-tzatziki",
+      "name": "Dorada con salsa tzatziki y patata",
+      "slot": "cena",
+      "defaultDay": 1,
+      "minutes": 30,
+      "lines": [
+        { "ingredient": "dorada", "qty": 230, "unit": "g" },
+        { "ingredient": "tzatziki", "qty": null, "unit": "free", "note": "casera o comercial" },
+        { "ingredient": "patata", "qty": 120, "unit": "g", "note": "en airfryer" },
+        { "ingredient": "verduras", "qty": null, "unit": "free", "note": "al gusto" }
+      ],
+      "plate": { "veg": 35, "protein": 45, "carb": 20 },
+      "recipe": [
+        "Corta la patata en dados y hazla en airfryer, 18 minutos a 190 °C.",
+        "Seca bien la dorada y hazla a la plancha, piel abajo y sin moverla.",
+        "Prepara o saca el tzatziki y la verdura al gusto.",
+        "Sirve la dorada con la patata y el tzatziki aparte."
+      ]
+    },
+    {
+      "id": "poke-bowl",
+      "name": "Poke bowl",
+      "slot": "cena",
+      "defaultDay": 2,
+      "minutes": 15,
+      "lines": [
+        { "ingredient": "garbanzo", "qty": 150, "unit": "g", "note": "cocido" },
+        { "ingredient": "aguacate", "qty": 0.5, "unit": "ud", "note": "medio" },
+        { "ingredient": "atun-lata", "qty": 1, "unit": "ud", "note": "1 latita" },
+        { "ingredient": "huevo", "qty": 1, "unit": "ud", "note": "duro" },
+        { "ingredient": "mozzarella-perlitas", "qty": 40, "unit": "g" },
+        { "ingredient": "manzana", "qty": null, "unit": "free", "note": "en dados" },
+        { "ingredient": "cherry", "qty": null, "unit": "free" },
+        { "ingredient": "pepino", "qty": null, "unit": "free" }
+      ],
+      "plate": { "veg": 30, "protein": 25, "carb": 25, "fat": 20 },
+      "recipe": [
+        "Cuece el huevo diez minutos y enfríalo en agua.",
+        "Corta el aguacate, la manzana, el pepino y los cherrys en dados.",
+        "Pon los garbanzos de base en un bol y reparte el resto por encima.",
+        "Añade el atún escurrido y las perlitas, y aliña con AOVE."
+      ]
+    },
+    {
+      "id": "salmon-caprese",
+      "name": "Salmón caprese",
+      "slot": "cena",
+      "defaultDay": 3,
+      "minutes": 25,
+      "lines": [
+        { "ingredient": "salmon", "qty": 150, "unit": "g" },
+        { "ingredient": "boniato", "qty": 100, "unit": "g" },
+        { "ingredient": "tomate-rosa", "qty": null, "unit": "free" },
+        { "ingredient": "mozzarella-bola", "qty": 1, "unit": "ud", "note": "1 bola" },
+        { "ingredient": "aguacate", "qty": 0.5, "unit": "ud", "note": "medio" }
+      ],
+      "plate": { "veg": 25, "protein": 35, "carb": 20, "fat": 20 },
+      "recipe": [
+        "Asa el boniato en dados, 20 minutos a 200 °C.",
+        "Haz el salmón a la plancha, tres minutos por el lado de la piel.",
+        "Prepara la ensalada con el tomate rosa, la mozzarella y el aguacate.",
+        "Aliña con AOVE y sal en escamas y sirve con el boniato."
+      ]
+    },
+    {
+      "id": "burger-cabra",
+      "name": "Burger cabra",
+      "slot": "cena",
+      "defaultDay": 4,
+      "minutes": 30,
+      "lines": [
+        { "ingredient": "pan-trigo-sarraceno", "qty": 80, "unit": "g" },
+        { "ingredient": "pollo", "qty": 150, "unit": "g" },
+        { "ingredient": "huevo", "qty": 1, "unit": "ud" },
+        { "ingredient": "havarti", "qty": 1, "unit": "ud", "note": "1 loncha" },
+        { "ingredient": "cebolla", "qty": null, "unit": "free", "note": "pochada" },
+        { "ingredient": "patata", "qty": 100, "unit": "g" }
+      ],
+      "plate": { "veg": 15, "protein": 35, "carb": 35, "fat": 15 },
+      "recipe": [
+        "Pocha la cebolla en juliana a fuego bajo hasta que esté dorada.",
+        "Corta la patata en gajos y hazla al horno o en airfryer.",
+        "Haz la hamburguesa de pollo y funde el havarti encima al final.",
+        "Monta el pan con la cebolla, la hamburguesa y el huevo a la plancha."
+      ]
+    },
+    {
+      "id": "libre",
+      "name": "Libre",
+      "slot": "cena",
+      "defaultDay": 5,
+      "minutes": 0,
+      "lines": [],
+      "plate": {},
+      "recipe": []
+    },
+    {
+      "id": "noquis-pavo",
+      "name": "Ñoquis con pavo y boletus",
+      "slot": "cena",
+      "defaultDay": 6,
+      "minutes": 20,
+      "lines": [
+        { "ingredient": "noquis", "qty": 150, "unit": "g" },
+        { "ingredient": "pavo", "qty": 150, "unit": "g" },
+        { "ingredient": "boletus", "qty": null, "unit": "free", "note": "salteados, al gusto" }
+      ],
+      "plate": { "veg": 25, "protein": 40, "carb": 35 },
+      "recipe": [
+        "Saltea los boletus a fuego fuerte y sin sal hasta que suelten el agua.",
+        "Haz el pavo en tiras en la misma sartén.",
+        "Cuece los ñoquis y escúrrelos cuando floten.",
+        "Mezcla todo con un poco del agua de cocción y sala al final."
+      ]
+    }
+  ],
+
+  "supplements": [
+    { "id": "creatina", "name": "Creatina", "dose": "5 g (Creapure)" },
+    { "id": "magnesio", "name": "Magnesio", "dose": "Bisglicinato, 2 pastillas" },
+    { "id": "d3k2", "name": "D3 + K2", "dose": "1 pastilla" }
+  ]
+}
