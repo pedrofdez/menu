@@ -322,6 +322,14 @@ export function swapClass(plan: Plan, id: SwapClassId): SwapClass {
   return found;
 }
 
+/** Lines grouped for the plate legend, in drawing order; 'extra' is left out. */
+export function linesByGroup(plan: Plan, lines: Line[]): { group: PlateGroup; lines: Line[] }[] {
+  return PLATE_GROUPS.map((group) => ({
+    group,
+    lines: lines.filter((line) => ingredient(plan, line.ingredient).group === group),
+  })).filter((entry) => entry.lines.length > 0);
+}
+
 export function isLibre(id: string | null): boolean {
   return id === LIBRE;
 }
