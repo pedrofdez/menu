@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up the plan database
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=plan
+WorkingDirectory=/srv/plan/current
+EnvironmentFile=/etc/plan/env
+ExecStart=/usr/bin/node scripts/backup.ts
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/plan
