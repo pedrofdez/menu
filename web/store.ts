@@ -45,6 +45,8 @@ export interface State {
   meal: Meal;
   filter: DishFilter;
   sheet: Sheet | null;
+  /** The option highlighted in the Cambio sheet, before it is applied. */
+  choice: string | null;
 }
 
 type Listener = (state: State) => void;
@@ -85,11 +87,11 @@ export function updatePantry(fn: (pantry: PantryDoc) => PantryDoc): State {
 }
 
 export function openSheet(sheet: Sheet): State {
-  return set({ sheet });
+  return set({ sheet, choice: null });
 }
 
 export function closeSheet(): State {
-  return set({ sheet: null });
+  return set({ sheet: null, choice: null });
 }
 
 // --- routing ----------------------------------------------------------------

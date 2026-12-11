@@ -46,3 +46,10 @@ export const iconCheck = (): TemplateResult => html`
     <path d="M5 12.8 10 18l9-11" />
   </svg>
 `;
+
+/** Move a dish to another day. */
+export const iconMove = (): TemplateResult =>
+  stroke(svg`
+    <rect x="3.2" y="5" width="17.6" height="16" rx="3.4" />
+    <path d="M3.2 10h17.6M8.4 3v4M15.6 3v4M9 15.5h6M13 13l2.5 2.5L13 18" />
+  `);

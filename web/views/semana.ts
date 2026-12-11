@@ -5,9 +5,10 @@ import type { Dish } from '../../core/plan.ts';
 import { DAY_INITIALS, formatWeekRange } from '../../core/dates.ts';
 import { type Cell, remaining, remainingCount, weekGrid } from '../../core/week.ts';
 import { cookable, cookableText } from '../../core/pantry.ts';
-import { set, type DishFilter, type State } from '../store.ts';
+import { openSheet, set, type DishFilter, type State } from '../store.ts';
 import { plate, plateLabel } from '../ui/plate.ts';
 import { segmented } from '../ui/controls.ts';
+import { iconMove } from '../ui/icons.ts';
 import { minutesText } from '../ui/format.ts';
 
 const FILTERS: { id: DishFilter; label: string }[] = [
@@ -39,22 +40,28 @@ function dishRow(state: State, cell: Cell): TemplateResult {
   const dish = cell.dish as Dish;
   const isToday = cell.date === state.today;
   return html`
-    <a class="row ing" href="#/plato/${dish.id}/${cell.date}">
-      ${plate({
-        size: 44,
-        shares: dish.plate,
-        libre: cell.isLibre,
-        label: plateLabel(dish.name),
-      })}
-      <div class="row__main">
-        <div class="row__title">
-          ${dish.name}
-          ${isToday ? html`<span class="tag">Hoy</span>` : nothing}
-        </div>
-        ${statusLine(state, cell)}
-      </div>
-      <div class="row__right">${cell.isLibre ? '' : minutesText(dish.minutes)}</div>
-    </a>
+    <div class="row ing">
+      <a class="row__link" href="#/plato/${dish.id}/${cell.date}">
+        ${plate({
+          size: 44,
+          shares: dish.plate,
+          libre: cell.isLibre,
+          label: plateLabel(dish.name),
+        })}
+        <span class="row__main">
+          <span class="row__title">
+            ${dish.name}
+            ${isToday ? html`<span class="tag">Hoy</span>` : nothing}
+          </span>
+          ${statusLine(state, cell)}
+        </span>
+        <span class="row__right">${cell.isLibre ? '' : minutesText(dish.minutes)}</span>
+      </a>
+      <button class="ing__swap" type="button" aria-label="Mover ${dish.name.toLowerCase()} a otro día"
+              @click=${() => openSheet({ kind: 'mover', slot: cell.slot, day: cell.day })}>
+        <span>${iconMove()}</span>
+      </button>
+    </div>
   `;
 }
 

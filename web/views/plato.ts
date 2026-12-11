@@ -35,7 +35,14 @@ export function appliedLines(state: State, dish: Dish, date: string, meal: Meal)
   });
 }
 
-function ingredientRow(state: State, dish: Dish, line: Line, date: string, meal: Meal): TemplateResult {
+function ingredientRow(
+  state: State,
+  dish: Dish,
+  line: Line,
+  original: string,
+  date: string,
+  meal: Meal,
+): TemplateResult {
   const ing = ingredient(state.plan, line.ingredient);
   const label = ing.group === 'extra' ? '' : GROUP_LABEL[ing.group];
   const sub = [label, line.note].filter(Boolean).join(' · ');
@@ -50,7 +57,7 @@ function ingredientRow(state: State, dish: Dish, line: Line, date: string, meal:
       ${ing.swap
         ? html`
             <button class="ing__swap" type="button" aria-label="Cambiar ${ing.name.toLowerCase()}"
-                    @click=${() => openSheet({ kind: 'cambio', date, meal, dish: dish.id, ingredient: ing.id })}>
+                    @click=${() => openSheet({ kind: 'cambio', date, meal, dish: dish.id, ingredient: original })}>
               <span>${iconSwap()}</span>
             </button>
           `
@@ -86,7 +93,9 @@ export function plato(state: State, dish: Dish): TemplateResult {
         <span class="section-h__count">Pesos en seco y pelados</span>
       </h2>
       <div class="panel">
-        ${lines.map((line) => ingredientRow(state, dish, line, date, meal))}
+        ${lines.map((line, i) =>
+          ingredientRow(state, dish, line, dish.lines[i]?.ingredient ?? line.ingredient, date, meal),
+        )}
       </div>
       ${glutenFree
         ? html`<p class="footnote">* Sin gluten: trigo sarraceno, arroz, maíz, avena sin gluten, quinoa y harinas de legumbres 100 %.</p>`

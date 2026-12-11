@@ -23,6 +23,7 @@ function state(over: Partial<State> = {}): State {
     meal: 'comida',
     filter: 'todos',
     sheet: null,
+    choice: null,
     ...over,
   };
 }

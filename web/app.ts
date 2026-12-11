@@ -1,51 +1,14 @@
-// The app: loads the plan, keeps one store, renders a screen per route.
+// The app: loads the plan and the saved week, keeps one store, renders a screen
+// per route, and writes every change to IndexedDB.
 
-import { render, html, type TemplateResult } from 'lit-html';
+import { render } from 'lit-html';
 import { loadPlan } from '../core/plan.ts';
 import { today, weekKey } from '../core/dates.ts';
 import { assignWeek } from '../core/week.ts';
 import { emptyPantry } from '../core/pantry.ts';
-import { getState, init, parseRoute, set, subscribe, type State } from './store.ts';
-import { tabbar } from './ui/controls.ts';
-import { hoy } from './views/hoy.ts';
-import { semana } from './views/semana.ts';
-import { plato } from './views/plato.ts';
-
-function placeholder(title: string, text: string): TemplateResult {
-  return html`
-    <section class="screen">
-      <h1 class="screen__title">${title}</h1>
-      <div class="panel panel--plain"><p class="row__sub" style="margin:0">${text}</p></div>
-    </section>
-  `;
-}
-
-/** The whole screen for the current route, plus the tab bar. */
-export function view(state: State): TemplateResult {
-  const route = state.route;
-  let screen: TemplateResult;
-  switch (route.name) {
-    case 'semana':
-      screen = semana(state);
-      break;
-    case 'plato': {
-      const dish = state.plan.dishes.find((d) => d.id === route.dish);
-      screen = dish ? plato(state, dish) : placeholder('Plato', 'Ese plato no está en el plan.');
-      break;
-    }
-    case 'despensa':
-      screen = placeholder('¿Qué hay en casa?', 'La despensa llega en la siguiente versión.');
-      break;
-    case 'compra':
-      screen = placeholder('La compra', 'La lista de la compra llega en la siguiente versión.');
-      break;
-    default:
-      screen = hoy(state);
-  }
-  // Plato is pushed over the others and carries its own bottom bar, so the tab
-  // bar would sit on top of it.
-  return route.name === 'plato' ? screen : html`${screen}${tabbar(route.name)}`;
-}
+import { createSaver, indexedDb, loadSaved } from './persist.ts';
+import { getState, init, parseRoute, set, subscribe } from './store.ts';
+import { view } from './views/root.ts';
 
 function mount(root: HTMLElement): void {
   // lit-html renders after whatever is already in the container, so the
@@ -70,22 +33,51 @@ async function boot(): Promise<void> {
   const response = await fetch('/data/plan-nov26.json');
   const plan = loadPlan(await response.json());
   const date = today();
+  const key = weekKey(date);
+  const saved = await loadSaved(indexedDb, key);
+
   init({
     plan,
-    week: assignWeek(plan),
-    weekKey: weekKey(date),
-    pantry: emptyPantry(),
+    week: saved.week ?? assignWeek(plan),
+    weekKey: key,
+    pantry: saved.pantry ?? emptyPantry(),
     today: date,
     route: parseRoute(location.hash),
     meal: 'comida',
     filter: 'todos',
     sheet: null,
+    choice: null,
   });
   mount(root);
+
+  const saver = createSaver(indexedDb);
+  subscribe((state) => saver.save(state.weekKey, state.week, state.pantry));
+
   addEventListener('hashchange', () => {
-    set({ route: parseRoute(location.hash) });
+    set({ route: parseRoute(location.hash), sheet: null, choice: null });
     scrollTo({ top: 0 });
   });
+  addEventListener('pagehide', () => void saver.flush());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      void saver.flush();
+      return;
+    }
+    // Back after midnight, or after a week: pick up the right day and document.
+    const now = today();
+    if (now === getState().today) return;
+    const nextKey = weekKey(now);
+    void (async () => {
+      const next = await loadSaved(indexedDb, nextKey);
+      set({
+        today: now,
+        weekKey: nextKey,
+        week: nextKey === getState().weekKey ? getState().week : next.week ?? assignWeek(plan),
+        pantry: next.pantry ?? getState().pantry,
+      });
+    })();
+  });
+
   if ('serviceWorker' in navigator) {
     addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'));
   }

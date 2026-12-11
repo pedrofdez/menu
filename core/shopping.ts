@@ -16,6 +16,7 @@ import {
 import {
   type IsoDate,
   type WeekKey,
+  addDays,
   dayIndex,
   isInWeek,
   joinSpanish,
@@ -69,6 +70,12 @@ export interface ShoppingList {
   atHome: ListLine[];
   total: number;           // lines to buy
   checked: number;         // of those, ticked off
+}
+
+/** The default Compra selection: from today to Sunday (PLAN.md section 1). */
+export function defaultCartDays(today: IsoDate): IsoDate[] {
+  const left = 6 - dayIndex(today);
+  return Array.from({ length: left + 1 }, (_, i) => addDays(today, i));
 }
 
 export function cartKey(ingredientId: string, unit: Unit): string {
