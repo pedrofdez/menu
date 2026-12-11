@@ -1,0 +1,16 @@
+{
+  "name": "plan-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Plan nutricional: single-user web app for the November 2026 nutrition plan",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
