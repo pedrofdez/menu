@@ -24,6 +24,9 @@ function state(over: Partial<State> = {}): State {
     filter: 'todos',
     sheet: null,
     choice: null,
+    auth: 'in',
+    authBusy: false,
+    authError: null,
     ...over,
   };
 }

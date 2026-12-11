@@ -47,6 +47,13 @@ export interface State {
   sheet: Sheet | null;
   /** The option highlighted in the Cambio sheet, before it is applied. */
   choice: string | null;
+  /**
+   * Where the server stands: 'local' when it cannot be reached, which is not an
+   * error — the app runs on the phone's own copy.
+   */
+  auth: 'local' | 'setup' | 'login' | 'in';
+  authBusy: boolean;
+  authError: string | null;
 }
 
 type Listener = (state: State) => void;

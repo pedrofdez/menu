@@ -288,3 +288,66 @@ export function dishFor(plan: Plan, week: WeekDoc, date: IsoDate, slot: Slot): D
 export function dishWhen(dish: Dish, date: IsoDate): string {
   return `${dish.name} del ${dayName(date)}`;
 }
+
+// --- merging two copies (PLAN.md section 7) ---------------------------------
+// One user, mostly one device, so the rule is simple: every change stamps its
+// own key in `updated`, and on a conflict the newer stamp wins, key by key.
+
+const stampOf = (doc: WeekDoc, key: string): string => doc.updated[key] ?? '';
+
+/** Of two documents, the one whose `key` was touched later. Ties go to `a`. */
+function newer(a: WeekDoc, b: WeekDoc, key: string): WeekDoc {
+  return stampOf(a, key) >= stampOf(b, key) ? a : b;
+}
+
+function mergeMap<T>(
+  a: WeekDoc,
+  b: WeekDoc,
+  prefix: string,
+  read: (doc: WeekDoc) => Record<string, T>,
+): Record<string, T> {
+  const out: Record<string, T> = {};
+  const subKeys = new Set([...Object.keys(read(a)), ...Object.keys(read(b))]);
+  for (const key of [...Object.keys(a.updated), ...Object.keys(b.updated)]) {
+    if (key.startsWith(`${prefix}.`)) subKeys.add(key.slice(prefix.length + 1));
+  }
+  for (const subKey of subKeys) {
+    const key = `${prefix}.${subKey}`;
+    const stamped = stampOf(a, key) !== '' || stampOf(b, key) !== '';
+    // Without a stamp on either side there is nothing to decide with, so keep
+    // whatever exists rather than dropping it.
+    const winner = stamped ? newer(a, b, key) : (read(a)[subKey] !== undefined ? a : b);
+    const value = read(winner)[subKey];
+    if (value !== undefined) out[subKey] = value;
+  }
+  return out;
+}
+
+/**
+ * Merge the phone's copy with the server's, key by key, newest wins. Used when
+ * a save comes back 409 because the server moved on.
+ */
+export function mergeWeek(local: WeekDoc, remote: WeekDoc): WeekDoc {
+  const base = newer(local, remote, 'days');
+  const days = base.days.map((day, index) => {
+    const key = `days.${index}`;
+    if (stampOf(local, key) === '' && stampOf(remote, key) === '') return day;
+    return newer(local, remote, key).days[index] ?? day;
+  });
+
+  const updated: Record<string, string> = { ...remote.updated };
+  for (const [key, at] of Object.entries(local.updated)) {
+    if (at > (updated[key] ?? '')) updated[key] = at;
+  }
+
+  return {
+    days,
+    eaten: mergeMap(local, remote, 'eaten', (doc) => doc.eaten),
+    swaps: mergeMap(local, remote, 'swaps', (doc) => doc.swaps),
+    options: mergeMap(local, remote, 'options', (doc) => doc.options),
+    earlyTraining: mergeMap(local, remote, 'earlyTraining', (doc) => doc.earlyTraining),
+    supplements: mergeMap(local, remote, 'supplements', (doc) => doc.supplements),
+    cart: newer(local, remote, 'cart').cart,
+    updated,
+  };
+}

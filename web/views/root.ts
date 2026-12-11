@@ -11,6 +11,7 @@ import { despensa } from './despensa.ts';
 import { compra } from './compra.ts';
 import { cambio } from './cambio.ts';
 import { mover } from './mover.ts';
+import { setup } from './setup.ts';
 
 function missing(title: string, text: string): TemplateResult {
   return html`
@@ -48,6 +49,8 @@ const nothing_ = html``;
 
 /** The whole screen for the current route, the sheet over it, and the tab bar. */
 export function view(state: State): TemplateResult {
+  // Until he has a passkey on this device, that is the whole app.
+  if (state.auth === 'setup' || state.auth === 'login') return setup(state);
   const screen = screenFor(state);
   const sheet = sheetFor(state);
   // Plato is pushed over the others and carries its own bottom bar, so the tab

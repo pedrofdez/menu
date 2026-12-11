@@ -1,0 +1,19 @@
+[Unit]
+Description=Plan nutricional API
+After=network.target
+
+[Service]
+User=plan
+WorkingDirectory=/srv/plan/current
+EnvironmentFile=/etc/plan/env
+ExecStart=/usr/bin/node server/main.ts
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/plan
+
+[Install]
+WantedBy=multi-user.target

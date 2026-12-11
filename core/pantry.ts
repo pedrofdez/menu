@@ -167,3 +167,28 @@ export function despensaSummary(plan: Plan, dishes: Dish[], pantry: PantryDoc): 
   if (oneSwap === 0) return `${first}.`;
   return `${first}, y ${oneSwap} ${oneSwap === 1 ? 'más con un cambio' : 'más con un cambio'}.`;
 }
+
+/** Merge two pantries: each ingredient was last changed on one side or the other. */
+export function mergePantry(local: PantryDoc, remote: PantryDoc): PantryDoc {
+  const ids = new Set([
+    ...local.have,
+    ...remote.have,
+    ...Object.keys(local.updated),
+    ...Object.keys(remote.updated),
+  ]);
+  const have: string[] = [];
+  const updated: Record<string, string> = {};
+  for (const id of ids) {
+    const mine = local.updated[id] ?? '';
+    const theirs = remote.updated[id] ?? '';
+    const winner = mine >= theirs ? local : remote;
+    const stamp = mine >= theirs ? mine : theirs;
+    if (stamp !== '') updated[id] = stamp;
+    // With no stamp either way, keep it if either side has it.
+    const present = stamp === ''
+      ? local.have.includes(id) || remote.have.includes(id)
+      : winner.have.includes(id);
+    if (present) have.push(id);
+  }
+  return { have: have.sort(), updated };
+}
