@@ -269,7 +269,9 @@ svg { width: 22px; height: 22px; flex: none; }
 .meal-track:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 
 .meal-page { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
-.meal-page__media { position: relative; height: 330px; }
+/* The photo runs behind the status bar, so it grows by the safe area and the
+   330 px of the design stay visible below it. */
+.meal-page__media { position: relative; height: calc(330px + var(--safe-top)); }
 .meal-page__photo {
   display: block;
   width: 100%;
@@ -285,8 +287,8 @@ svg { width: 22px; height: 22px; flex: none; }
   left: 0;
   right: 0;
   top: 0;
-  height: 90px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, .25), rgba(0, 0, 0, 0));
+  height: calc(var(--safe-top) + 40px);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .32), rgba(0, 0, 0, 0));
   pointer-events: none;
 }
 .meal-page__text { position: relative; padding: 0 var(--gutter); margin-top: 20px; }

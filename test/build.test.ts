@@ -110,3 +110,25 @@ test('the icon source stays out of the build', () => {
   assert.ok(!existsSync(new URL('icons/source.png', dist)), 'it would be precached for nothing');
   assert.ok(existsSync(new URL('../web/icons/source.png', import.meta.url)), 'but it is in the repo');
 });
+
+// Installed on the Home Screen, the app draws behind the status bar: the Hoy
+// photo runs to the very top, and everything else is pushed down by the inset.
+
+test('the app fills the screen, and keeps clear of the status bar', () => {
+  const html = read('index.html');
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /apple-mobile-web-app-capable" content="yes"/);
+  assert.match(
+    html,
+    /apple-mobile-web-app-status-bar-style" content="black-translucent"/,
+    'anything else leaves an opaque bar above the photo',
+  );
+
+  const css = read('styles.css');
+  assert.match(css, /--safe-top: env\(safe-area-inset-top/);
+  assert.match(css, /\.screen \{[^}]*padding: calc\(var\(--safe-top\)/s, 'screens without a hero');
+  assert.match(css, /\.screen--photo \{ padding-top: 0; \}/, 'the hero starts at the top');
+  assert.match(css, /\.meal-page__media \{[^}]*calc\(330px \+ var\(--safe-top\)\)/s);
+  assert.match(css, /\.meal-page__dim \{[^}]*calc\(var\(--safe-top\) \+ 40px\)/s, 'the dim too');
+  assert.match(css, /\.head__controls \{[^}]*top: calc\(var\(--safe-top\) \+ 16px\)/s, 'the pill');
+});
