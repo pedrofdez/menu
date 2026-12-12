@@ -132,3 +132,22 @@ test('the app fills the screen, and keeps clear of the status bar', () => {
   assert.match(css, /\.meal-page__dim \{[^}]*calc\(var\(--safe-top\) \+ 40px\)/s, 'the dim too');
   assert.match(css, /\.head__controls \{[^}]*top: calc\(var\(--safe-top\) \+ 16px\)/s, 'the pill');
 });
+
+test('the nav floats as a capsule, and screens leave room under it', () => {
+  const css = read('styles.css');
+  const bar = /\.tabbar \{([^}]*)\}/s.exec(css)?.[1] ?? '';
+  assert.match(bar, /position: fixed/);
+  assert.match(bar, /border-radius: 999px/);
+  assert.match(bar, /bottom: calc\(var\(--safe-bottom\) \+ var\(--tabbar-gap\)\)/);
+  assert.match(bar, /backdrop-filter: blur\(20px\) saturate\(180%\)/);
+  assert.doesNotMatch(bar, /border-top/, 'the old full-width bar had one');
+  // The capsule floats over the content, so every screen has to clear it.
+  assert.match(
+    css,
+    /calc\(var\(--tabbar\) \+ var\(--tabbar-gap\) \+ var\(--safe-bottom\) \+ 16px\)/,
+    'the last row has to stay reachable',
+  );
+  assert.match(/\.meal-page__dim \{([^}]*)\}/s.exec(css)?.[1] ?? '', /rgba\(0, 0, 0, \.25\)/);
+  assert.doesNotMatch(/\.meal-page__dim \{([^}]*)\}/s.exec(css)?.[1] ?? '', /backdrop-filter/,
+    'nothing blurs the top of the photo');
+});
