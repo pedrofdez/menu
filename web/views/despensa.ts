@@ -12,6 +12,7 @@ import {
 import { remaining } from '../../core/week.ts';
 import { updatePantry, type State } from '../store.ts';
 import { plate, plateLabel } from '../ui/plate.ts';
+import { hasPhoto, thumb } from '../ui/photo.ts';
 import { iconCheck, iconPlus, iconSwap } from '../ui/icons.ts';
 
 function dishChip(state: State, dish: Dish): TemplateResult {
@@ -24,7 +25,9 @@ function dishChip(state: State, dish: Dish): TemplateResult {
         : nothing;
   return html`
     <a class="dish-chip" href="#/plato/${dish.id}">
-      ${plate({ size: 52, shares: dish.plate, label: plateLabel(dish.name) })}
+      ${hasPhoto(dish.id)
+        ? thumb({ id: dish.id, name: dish.name, size: 56 })
+        : plate({ size: 52, shares: dish.plate, label: plateLabel(dish.name) })}
       ${badge}
       <span class="dish-chip__name">${dish.name}</span>
     </a>
