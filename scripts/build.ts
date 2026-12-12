@@ -26,6 +26,9 @@ async function main(): Promise<void> {
     filter: (source) => !source.endsWith('.css') && !source.endsWith('.gitkeep'),
   });
   await cp(new URL('data/plan-nov26.json', root), new URL('data/plan-nov26.json', dist));
+  // The photos ship, but stay out of the precache below: the shell has to stay
+  // small, and the service worker keeps each photo once it has been opened.
+  await cp(new URL('web/photos/', root), new URL('photos/', dist), { recursive: true });
 
   // One stylesheet: the @font-face rules first, then the design tokens.
   const styles = [
