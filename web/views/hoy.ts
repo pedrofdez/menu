@@ -17,7 +17,8 @@ import {
   toggleSupplement,
 } from '../../core/week.ts';
 import { set, updateWeek, type State } from '../store.ts';
-import { plate, plateLabel } from '../ui/plate.ts';
+import { macroBar, plate, plateLabel } from '../ui/plate.ts';
+import { hasPhoto, header, thumb } from '../ui/photo.ts';
 import { pill, segmented, toggleSwitch } from '../ui/controls.ts';
 import { iconSwap } from '../ui/icons.ts';
 import { GROUP_LABEL, lineText, minutesText } from '../ui/format.ts';
@@ -31,6 +32,8 @@ interface MealView {
   sub: string;
   dish: string | null;     // dish id, for the recipe link
   minutes: number | null;
+  /** What to show a picture of: the dish, or the meal for the fixed ones. */
+  photo: string | null;
 }
 
 /** What a given meal of a given day is: a dish, an A/B/C option or the merienda. */
@@ -48,6 +51,7 @@ export function mealView(state: State, meal: Meal): MealView {
       sub: meal === 'desayuno' ? 'Con café con o sin leche, o infusión' : 'A media mañana',
       dish: null,
       minutes: null,
+      photo: meal,
     };
   }
   if (meal === 'merienda') {
@@ -58,14 +62,21 @@ export function mealView(state: State, meal: Meal): MealView {
       sub: 'A media tarde',
       dish: null,
       minutes: null,
+      photo: 'merienda',
     };
   }
   const dish = dishFor(plan, week, today, meal);
   if (!dish) {
-    return { name: 'Sin plan', shares: {}, lines: [], sub: 'Eliges tú', dish: null, minutes: null };
+    return {
+      name: 'Sin plan', shares: {}, lines: [], sub: 'Eliges tú',
+      dish: null, minutes: null, photo: null,
+    };
   }
   if (dish.id === 'libre') {
-    return { name: 'Libre', shares: {}, lines: [], sub: 'La cena que te apetezca', dish: dish.id, minutes: null };
+    return {
+      name: 'Libre', shares: {}, lines: [], sub: 'La cena que te apetezca',
+      dish: dish.id, minutes: null, photo: null,
+    };
   }
   const extra = meal === 'comida' ? 'con una pieza de fruta' : 'con yogur griego y fruta';
   return {
@@ -75,6 +86,7 @@ export function mealView(state: State, meal: Meal): MealView {
     sub: `${minutesText(dish.minutes)}, ${extra}`,
     dish: dish.id,
     minutes: dish.minutes,
+    photo: dish.id,
   };
 }
 
@@ -150,14 +162,23 @@ export function hoy(state: State): TemplateResult {
           return html`
             <button class="plate-cell ${meal === selected ? 'plate-cell--on' : ''}" type="button"
                     @click=${() => set({ meal })}>
-              ${plate({
-                size: 48,
-                shares: mini.shares,
-                selected: meal === selected,
-                eaten: isEaten(state.week, state.today, meal),
-                libre: mini.name === 'Libre',
-                label: plateLabel(mini.name),
-              })}
+              ${hasPhoto(mini.photo)
+                ? thumb({
+                    id: mini.photo,
+                    name: mini.name,
+                    size: 56,
+                    round: true,
+                    selected: meal === selected,
+                    eaten: isEaten(state.week, state.today, meal),
+                  })
+                : plate({
+                    size: 56,
+                    shares: mini.shares,
+                    selected: meal === selected,
+                    eaten: isEaten(state.week, state.today, meal),
+                    libre: mini.name === 'Libre',
+                    label: plateLabel(mini.name),
+                  })}
               <span class="plate-cell__label">${MEAL_NAMES[meal]}</span>
             </button>
           `;
@@ -165,13 +186,18 @@ export function hoy(state: State): TemplateResult {
       </div>
 
       <div class="hero">
-        ${plate({
-          size: 232,
-          shares: view.shares,
-          eaten: isEaten(state.week, state.today, selected),
-          libre: view.name === 'Libre',
-          label: plateLabel(view.name),
-        })}
+        ${hasPhoto(view.photo)
+          ? html`
+              ${header(view.photo, view.name, isEaten(state.week, state.today, selected))}
+              ${macroBar(view.shares, `Reparto de ${view.name.toLowerCase()}`)}
+            `
+          : plate({
+              size: 232,
+              shares: view.shares,
+              eaten: isEaten(state.week, state.today, selected),
+              libre: view.name === 'Libre',
+              label: plateLabel(view.name),
+            })}
         <p class="hero__label">${heroLabel(state, selected)}</p>
         <h2 class="hero__name">${view.name}</h2>
         <p class="hero__sub">${view.sub}</p>

@@ -101,6 +101,22 @@ export function plate(options: PlateOptions): TemplateResult {
   `;
 }
 
+/**
+ * The plate model as a line, 6 px tall: the same groups in the same colours,
+ * for the screens where the picture now takes the plate's place.
+ */
+export function macroBar(shares: PlateShares, label?: string): TemplateResult {
+  const only = PLATE_GROUPS.filter((group) => (shares[group] ?? 0) > 0);
+  return html`
+    <div class="macro" role="img" aria-label="${label ?? 'Reparto del plato por grupos'}">
+      ${only.map(
+        (group) =>
+          html`<span style="flex:${shares[group] ?? 0};background:${COLOUR[group]}"></span>`,
+      )}
+    </div>
+  `;
+}
+
 /** The accessible label of a dish plate: "Plato de pasta caprese dividido por grupos de alimentos". */
 export function plateLabel(name: string): string {
   return `Plato de ${name.toLowerCase()} dividido por grupos de alimentos`;

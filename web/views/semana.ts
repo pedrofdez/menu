@@ -7,6 +7,7 @@ import { type Cell, remaining, remainingCount, weekGrid } from '../../core/week.
 import { cookable, cookableText } from '../../core/pantry.ts';
 import { openSheet, set, type DishFilter, type State } from '../store.ts';
 import { plate, plateLabel } from '../ui/plate.ts';
+import { hasPhoto, thumb } from '../ui/photo.ts';
 import { segmented } from '../ui/controls.ts';
 import { iconMove } from '../ui/icons.ts';
 import { minutesText } from '../ui/format.ts';
@@ -42,12 +43,14 @@ function dishRow(state: State, cell: Cell): TemplateResult {
   return html`
     <div class="row ing">
       <a class="row__link" href="#/plato/${dish.id}/${cell.date}">
-        ${plate({
-          size: 44,
-          shares: dish.plate,
-          libre: cell.isLibre,
-          label: plateLabel(dish.name),
-        })}
+        ${hasPhoto(dish.id)
+          ? thumb({ id: dish.id, name: dish.name, size: 48, eaten: cell.eaten })
+          : plate({
+              size: 44,
+              shares: dish.plate,
+              libre: cell.isLibre,
+              label: plateLabel(dish.name),
+            })}
         <span class="row__main">
           <span class="row__title">
             ${dish.name}
@@ -80,13 +83,20 @@ function grid(state: State): TemplateResult {
               ${column.map((cell) =>
                 html`
                   <span class="grid__cell">
-                    ${plate({
-                      size: 32,
-                      shares: cell.dish?.plate ?? {},
-                      dimmed: past || cell.eaten,
-                      libre: cell.isLibre,
-                      label: cell.dish ? plateLabel(cell.dish.name) : 'Sin plato',
-                    })}
+                    ${hasPhoto(cell.dish?.id)
+                      ? thumb({
+                          id: cell.dish?.id ?? '',
+                          name: cell.dish?.name ?? '',
+                          size: 38,
+                          dimmed: past || cell.eaten,
+                        })
+                      : plate({
+                          size: 32,
+                          shares: cell.dish?.plate ?? {},
+                          dimmed: past || cell.eaten,
+                          libre: cell.isLibre,
+                          label: cell.dish ? plateLabel(cell.dish.name) : 'Sin plato',
+                        })}
                   </span>
                 `,
               )}

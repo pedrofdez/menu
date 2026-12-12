@@ -55,6 +55,23 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   margin: 0 auto;
 }
 .screen--plato { padding-bottom: calc(var(--tabbar) + 44px + var(--safe-bottom) + 28px); }
+/* With a picture, the header runs to the edges and under the status bar. */
+.screen--photo { padding-top: 0; }
+.plato-hero { position: relative; margin: 0 calc(var(--gutter) * -1) 4px; }
+.plato-hero .photo-hero {
+  aspect-ratio: 4 / 3;
+  border-radius: 0 0 28px 28px;
+  box-shadow: 0 10px 30px -24px rgba(25, 35, 25, .6);
+}
+.btn--back--float {
+  position: absolute;
+  top: calc(var(--safe-top) + 14px);
+  left: var(--gutter);
+  margin: 0;
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(20, 28, 20, .22);
+}
 
 .screen__date, .screen__sub { color: var(--text2); font-size: 15px; font-weight: 500; }
 .screen__title {
@@ -111,6 +128,62 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
 }
 .plate__badge svg { width: 11px; height: 11px; }
 
+/* --- photos --------------------------------------------------------------- */
+
+/* A picture where the plate circle used to be: same box, same ring and badge. */
+.photo {
+  position: relative;
+  display: block;
+  width: var(--s);
+  height: var(--s);
+  border-radius: calc(var(--s) / 4);
+  overflow: hidden;
+  background: var(--divider);
+  box-shadow: 0 0 0 1px var(--border2), 0 6px 14px -8px rgba(25, 35, 25, .45);
+  flex: none;
+}
+.photo--round { border-radius: 50%; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo--selected { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
+.photo--dim { opacity: .45; filter: grayscale(1); }
+.photo__badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--done);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .9);
+}
+.photo__badge svg { width: 11px; height: 11px; }
+.photo__badge--hero { right: 14px; bottom: 14px; width: 30px; height: 30px; }
+.photo__badge--hero svg { width: 16px; height: 16px; }
+
+/* The big one at the top of Hoy and Plato. */
+.photo-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--divider);
+  box-shadow: 0 1px 2px rgba(25, 35, 25, .06), 0 30px 46px -32px rgba(25, 35, 25, .5);
+}
+.photo-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The plate model as a line: same groups, same colours, under the picture. */
+.macro {
+  display: flex;
+  gap: 2px;
+  width: 128px;
+  height: 6px;
+  margin: 18px auto 0;
+}
+.macro > span { display: block; height: 100%; border-radius: 99px; }
+
 /* --- Hoy ------------------------------------------------------------------ */
 
 .plates-row {
@@ -120,6 +193,8 @@ ol, ul { margin: 0; padding: 0; list-style: none; }
   margin: 18px 0 26px;
 }
 .plate-cell { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.plate-cell .photo { box-shadow: 0 0 0 1px var(--border2), 0 4px 10px -6px rgba(25, 35, 25, .5); }
+.plate-cell--on .photo { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--text); }
 .plate-cell__label {
   font-size: 11px;
   color: var(--text2);

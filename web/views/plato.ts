@@ -5,7 +5,8 @@ import { type Dish, type Line, ingredient } from '../../core/plan.ts';
 import { dayName } from '../../core/dates.ts';
 import { type Meal, isEaten, markEaten, swapsFor, unmarkEaten, weekGrid } from '../../core/week.ts';
 import { openSheet, updateWeek, type State } from '../store.ts';
-import { plate, plateLabel } from '../ui/plate.ts';
+import { macroBar, plate, plateLabel } from '../ui/plate.ts';
+import { hasPhoto, header } from '../ui/photo.ts';
 import { iconBack, iconSwap } from '../ui/icons.ts';
 import { GROUP_LABEL, lineAmount, minutesText } from '../ui/format.ts';
 import { convert } from '../../core/swaps.ts';
@@ -75,14 +76,30 @@ export function plato(state: State, dish: Dish): TemplateResult {
   const extra = meal === 'comida' ? 'con una pieza de fruta' : 'con yogur griego y fruta';
   const when = date === state.today ? 'de hoy' : `del ${dayName(date)}`;
 
+  const picture = hasPhoto(dish.id);
+
   return html`
-    <section class="screen screen--plato">
-      <button class="btn--back" type="button" aria-label="Volver" @click=${() => history.back()}>
-        ${iconBack()}
-      </button>
+    <section class="screen screen--plato ${picture ? 'screen--photo' : ''}">
+      ${picture
+        ? html`
+            <div class="plato-hero">
+              ${header(dish.id, dish.name, eaten)}
+              <button class="btn--back btn--back--float" type="button" aria-label="Volver"
+                      @click=${() => history.back()}>
+                ${iconBack()}
+              </button>
+            </div>
+          `
+        : html`
+            <button class="btn--back" type="button" aria-label="Volver" @click=${() => history.back()}>
+              ${iconBack()}
+            </button>
+          `}
 
       <div class="hero">
-        ${plate({ size: 256, shares: dish.plate, eaten, label: plateLabel(dish.name) })}
+        ${picture
+          ? macroBar(dish.plate, `Reparto de ${dish.name.toLowerCase()}`)
+          : plate({ size: 256, shares: dish.plate, eaten, label: plateLabel(dish.name) })}
         <p class="hero__label">${meal === 'comida' ? 'Comida' : 'Cena'} ${when}${eaten ? ', hecha' : ''}</p>
         <h1 class="hero__name" style="font-size:40px">${dish.name}</h1>
         <p class="hero__sub">${minutesText(dish.minutes)}, ${extra}</p>

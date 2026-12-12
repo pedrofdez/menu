@@ -7,6 +7,7 @@ import { moveDish, weekGrid } from '../../core/week.ts';
 import { closeSheet, updateWeek, type MoverSheet, type State } from '../store.ts';
 import { sheet } from '../ui/sheet.ts';
 import { plate, plateLabel } from '../ui/plate.ts';
+import { hasPhoto, thumb } from '../ui/photo.ts';
 
 export function mover(state: State, open: MoverSheet): TemplateResult {
   const cells = weekGrid(state.plan, state.week, state.weekKey).filter((cell) => cell.slot === open.slot);
@@ -15,7 +16,9 @@ export function mover(state: State, open: MoverSheet): TemplateResult {
 
   const body = html`
     <div class="sheet__head">
-      ${plate({ size: 60, shares: from.dish.plate, label: plateLabel(from.dish.name) })}
+      ${hasPhoto(from.dish.id)
+        ? thumb({ id: from.dish.id, name: from.dish.name, size: 60 })
+        : plate({ size: 60, shares: from.dish.plate, label: plateLabel(from.dish.name) })}
       <div>
         <p class="sheet__eyebrow">Mover ${open.slot === 'comida' ? 'la comida' : 'la cena'} a otro día</p>
         <h2 class="sheet__title">${from.dish.name}</h2>
