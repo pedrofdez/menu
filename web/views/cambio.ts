@@ -40,16 +40,16 @@ export function cambio(state: State, open: CambioSheet): TemplateResult {
   const group: PlateGroup = from.group === 'extra' ? 'veg' : from.group;
 
   const body = html`
-    <div class="sheet__head">
-      ${plate({ size: 60, shares: dish.plate, highlight: group, label: `Grupo de ${from.name.toLowerCase()}` })}
-      <div>
-        <p class="sheet__eyebrow">Cambiar en ${dish.name.toLowerCase()}</p>
+    <div class="row" style="border:0;padding-bottom:0">
+      ${plate({ size: 56, shares: dish.plate, highlight: group, label: `Grupo de ${from.name.toLowerCase()}` })}
+      <span class="row__main">
+        <span class="row__sub" style="margin:0">Cambiar en ${dish.name.toLowerCase()}</span>
         <h2 class="sheet__title">${from.name}</h2>
-      </div>
+      </span>
     </div>
-    <p class="sheet__rule">${swapRuleText(state.plan, line)}</p>
+    <p class="caption">${swapRuleText(state.plan, line)}</p>
 
-    <div class="panel">
+    <div style="margin-top:8px">
       ${options.map(
         (option) => html`
           <button class="row" type="button" @click=${() => set({ choice: option.ingredient })}>
@@ -58,8 +58,8 @@ export function cambio(state: State, open: CambioSheet): TemplateResult {
               <span class="row__title">${option.name}</span>
               <span class="row__sub">${optionKind(state, option.ingredient)}</span>
             </span>
-            <span class="ing__qty">${amountText(option)}</span>
-            <span class="chip-state ${option.atHome ? 'chip-state--home' : 'chip-state--away'}">
+            <span class="row__qty">${amountText(option)}</span>
+            <span class="row__right" style="color:${option.atHome ? 'var(--ok-text)' : 'var(--text2)'}">
               ${option.atHome ? 'En casa' : 'No tienes'}
             </span>
           </button>
@@ -67,9 +67,10 @@ export function cambio(state: State, open: CambioSheet): TemplateResult {
       )}
     </div>
 
-    <div class="actions">
-      <button class="btn--primary" type="button" ?disabled=${picked === null}
-              @click=${() => {
+    <div style="padding-top:16px">
+      <button class="btn" type="button" ?disabled=${picked === null} style="width:100%"
+              
+        @click=${() => {
                 if (!picked) return;
                 updateWeek((week) => setSwap(week, open.date, open.meal, from.id, picked.ingredient));
                 closeSheet();

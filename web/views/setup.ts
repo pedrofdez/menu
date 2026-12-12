@@ -107,7 +107,7 @@ export async function signIn(): Promise<void> {
 
 function shell(title: string, body: TemplateResult, state: State): TemplateResult {
   return html`
-    <section class="screen" style="display:flex;flex-direction:column;justify-content:center;min-height:100dvh">
+    <section class="screen setup">
       <h1 class="screen__title">${title}</h1>
       ${body}
       ${state.authError
@@ -125,8 +125,8 @@ export function setup(state: State): TemplateResult {
       'Entra con Face ID',
       html`
         <p class="screen__sub">Tu plan está guardado en tu servidor. Entra para sincronizarlo.</p>
-        <div class="actions">
-          <button class="btn--primary" type="button" ?disabled=${state.authBusy} @click=${() => void signIn()}>
+        <div>
+          <button class="btn" type="button" ?disabled=${state.authBusy} @click=${() => void signIn()}>
             ${state.authBusy ? 'Un momento…' : 'Entrar con Face ID'}
           </button>
         </div>
@@ -152,8 +152,8 @@ export function setup(state: State): TemplateResult {
     'Crea tu llave',
     html`
       <p class="screen__sub">Una llave con Face ID para este iPhone. No hay nada que recordar.</p>
-      <div class="actions">
-        <button class="btn--primary" type="button" ?disabled=${state.authBusy}
+      <div>
+        <button class="btn" type="button" ?disabled=${state.authBusy}
                 @click=${() => void createPasskey(token)}>
           ${state.authBusy ? 'Un momento…' : 'Crear la llave'}
         </button>

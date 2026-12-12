@@ -32,5 +32,5 @@ export function lineText(plan: Plan, line: Line): string {
 }
 
 export function minutesText(minutes: number): string {
-  return minutes === 1 ? '1 minuto' : `${minutes} minutos`;
+  return `${minutes} min`;
 }

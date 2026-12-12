@@ -53,3 +53,14 @@ export const iconMove = (): TemplateResult =>
     <rect x="3.2" y="5" width="17.6" height="16" rx="3.4" />
     <path d="M3.2 10h17.6M8.4 3v4M15.6 3v4M9 15.5h6M13 13l2.5 2.5L13 18" />
   `);
+
+/** The chevron that ends a link row. */
+export const iconChevron = (): TemplateResult =>
+  stroke(svg`<path d="M9 6l6 6-6 6" />`);
+
+/** An open book: the recipe. */
+export const iconRecipe = (): TemplateResult =>
+  stroke(svg`
+    <path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z" />
+    <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19" />
+  `);

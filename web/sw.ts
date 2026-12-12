@@ -51,6 +51,8 @@ sw.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== sw.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // the app handles its own fallback
+  // /photos/* is not precached — the shell has to stay small — but each photo
+  // is kept the first time it is opened, by the runtime cache below.
 
   event.respondWith(
     (async () => {

@@ -65,8 +65,8 @@ test('the stylesheet carries the fonts and the tokens', () => {
   const css = read('styles.css');
   assert.match(css, /@font-face/);
   assert.match(css, /Bricolage Grotesque/);
-  assert.match(css, /--protein: #EA8064/);
-  assert.match(css, /backdrop-filter/, 'the floating bars');
+  assert.match(css, /--protein: #D9603F/);
+  assert.match(css, /backdrop-filter/, 'the frosted tab bar');
   assert.match(css, /100dvh/);
   assert.match(css, /env\(safe-area-inset-bottom/);
 });

@@ -69,6 +69,17 @@ export function cookable(plan: Plan, dish: Dish, pantry: PantryDoc): Cookable {
   return { kind: 'missing', items: missing.map((line) => ingredient(plan, line.ingredient)) };
 }
 
+/**
+ * How much of a dish is already at home: lines counted, not quantities, and
+ * only the ones worth counting (the cupboard staples are assumed). Despensa
+ * fills each row by have / total (redesign-handover.md §7).
+ */
+export function coverage(plan: Plan, dish: Dish, pantry: PantryDoc): { have: number; total: number } {
+  const lines = neededLines(plan, dish);
+  const have = lines.filter((line) => hasAtHome(pantry, line.ingredient)).length;
+  return { have, total: lines.length };
+}
+
 /** The status line under a dish in Semana and Despensa. */
 export function cookableText(plan: Plan, dish: Dish, pantry: PantryDoc): string {
   const state = cookable(plan, dish, pantry);

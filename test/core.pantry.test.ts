@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   cookable,
   cookableText,
+  coverage,
   despensaSummary,
   emptyPantry,
   hasAtHome,
@@ -13,7 +14,7 @@ import {
   setAtHome,
   togglePantry,
 } from '../core/pantry.ts';
-import { dish, ingredient } from '../core/plan.ts';
+import { dish, ingredient, type Dish } from '../core/plan.ts';
 import { AT, pantryWith, plan } from './helpers.ts';
 
 const contramuslo = dish(plan, 'contramuslo-boniato');
@@ -123,4 +124,27 @@ test('eggs count as protein, havarti as dairy', () => {
   assert.equal(find('havarti'), 'Lácteos');
   assert.equal(find('patata'), 'Hidratos');
   assert.equal(find('albahaca'), 'Otros');
+});
+
+// How full a dish's row is in Despensa (redesign-handover.md §7).
+
+test('coverage counts the lines at home, not the grams', () => {
+  const dish = plan.dishes.find((d) => d.id === 'pasta-caprese') as Dish;
+  const needed = neededLines(plan, dish).map((line) => line.ingredient);
+  assert.ok(needed.length >= 3, 'the test needs a dish with a few lines');
+
+  assert.deepEqual(coverage(plan, dish, emptyPantry()), { have: 0, total: needed.length });
+  assert.deepEqual(coverage(plan, dish, pantryWith(...needed)), {
+    have: needed.length,
+    total: needed.length,
+  });
+  assert.deepEqual(coverage(plan, dish, pantryWith(...needed.slice(1))), {
+    have: needed.length - 1,
+    total: needed.length,
+  });
+});
+
+test('a dish whose lines are all al gusto is covered by nothing', () => {
+  const libre = plan.dishes.find((d) => d.id === 'libre') as Dish;
+  assert.deepEqual(coverage(plan, libre, emptyPantry()), { have: 0, total: 0 });
 });

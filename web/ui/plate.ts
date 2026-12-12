@@ -102,18 +102,16 @@ export function plate(options: PlateOptions): TemplateResult {
 }
 
 /**
- * The plate model as a line, 6 px tall: the same groups in the same colours,
- * for the screens where the picture now takes the plate's place.
+ * The plate model in a line of dots: the same groups in the same colours, for
+ * the screens where the circle is gone (redesign-handover.md §6).
  */
-export function macroBar(shares: PlateShares, label?: string): TemplateResult {
+export function groupDots(shares: PlateShares): TemplateResult {
   const only = PLATE_GROUPS.filter((group) => (shares[group] ?? 0) > 0);
+  if (only.length === 0) return html``;
   return html`
-    <div class="macro" role="img" aria-label="${label ?? 'Reparto del plato por grupos'}">
-      ${only.map(
-        (group) =>
-          html`<span style="flex:${shares[group] ?? 0};background:${COLOUR[group]}"></span>`,
-      )}
-    </div>
+    <span class="dots" aria-hidden="true">
+      ${only.map((group) => html`<span style="background:${COLOUR[group]}"></span>`)}
+    </span>
   `;
 }
 

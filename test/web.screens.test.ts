@@ -37,7 +37,7 @@ test('every route renders its own screen', () => {
   const routes: [State['route'], RegExp][] = [
     [{ name: 'hoy' }, /Pasta caprese/],
     [{ name: 'semana' }, /Te quedan 14 platos/],
-    [{ name: 'despensa' }, /¿Qué hay en casa\?/],
+    [{ name: 'despensa' }, /Puedes hacer|No puedes hacer ninguno/],
     [{ name: 'compra' }, /en el carro/],
     [{ name: 'plato', dish: 'bolonesa', date: null }, /Boloñesa/],
     [{ name: 'plato', dish: 'no-existe', date: null }, /no está en el plan/],
@@ -54,17 +54,18 @@ test('the tab bar is on every screen except Plato, which has its own bar', () =>
   assert.match(plato, /Marcar como comida/);
 });
 
-test('Despensa says what can be cooked and lists the chips', () => {
+test('Despensa ranks the dishes by what is at home, and lists the toggles', () => {
   const text = visibleText(despensa(state({ pantry: pantryWith('pollo', 'boniato', 'trigueros') })));
-  assert.match(text, /¿Qué hay en casa\?/);
-  assert.match(text, /Con lo que tienes puedes cocinar 1 de los platos que quedan/);
+  assert.match(text, /Puedes hacer 1 plato ya/);
+  // Ready first, then the closest to ready.
+  assert.match(text, /Contramuslo de pollo y boniato Lo tienes todo/);
+  assert.match(text, /Lo tienes todo.*Faltan/s, 'the ready dish is above the rest');
   assert.match(text, /Ver la lista de la compra/);
   assert.match(text, /Proteínas/);
   assert.match(text, /Hidratos/);
   assert.match(text, /Lácteos/);
   assert.match(text, /Otros/);
   assert.match(text, /Todo en casa|Faltan \d+/);
-  assert.match(text, /Contramuslo de pollo y boniato/, 'the dish chips');
 });
 
 test('Compra defaults to today through Sunday', () => {

@@ -1,12 +1,12 @@
-// Plato: one dish, its ingredients and the suggested recipe (PLAN.md 8.4).
+// Plato: one dish, its ingredients and the suggested recipe, in the same
+// system as the rest (redesign-handover.md §6).
 
 import { html, nothing, type TemplateResult } from 'lit-html';
 import { type Dish, type Line, ingredient } from '../../core/plan.ts';
 import { dayName } from '../../core/dates.ts';
 import { type Meal, isEaten, markEaten, swapsFor, unmarkEaten, weekGrid } from '../../core/week.ts';
 import { openSheet, updateWeek, type State } from '../store.ts';
-import { macroBar, plate, plateLabel } from '../ui/plate.ts';
-import { hasPhoto, header } from '../ui/photo.ts';
+import { groupDots } from '../ui/plate.ts';
 import { iconBack, iconSwap } from '../ui/icons.ts';
 import { GROUP_LABEL, lineAmount, minutesText } from '../ui/format.ts';
 import { convert } from '../../core/swaps.ts';
@@ -48,18 +48,18 @@ function ingredientRow(
   const label = ing.group === 'extra' ? '' : GROUP_LABEL[ing.group];
   const sub = [label, line.note].filter(Boolean).join(' · ');
   return html`
-    <div class="row ing">
-      <span class="ing__dot" style="background:var(${COLOUR_VAR[ing.group]})"></span>
-      <div class="row__main">
-        <div class="row__title">${ing.name}</div>
-        ${sub ? html`<div class="row__sub">${sub}</div>` : nothing}
-      </div>
-      <span class="ing__qty">${lineAmount(line)}</span>
+    <div class="row">
+      <span class="dot" style="background:var(${COLOUR_VAR[ing.group]});margin-top:0"></span>
+      <span class="row__main">
+        <span class="row__title">${ing.name}</span>
+        ${sub ? html`<span class="row__sub">${sub}</span>` : nothing}
+      </span>
+      <span class="row__qty">${lineAmount(line)}</span>
       ${ing.swap
         ? html`
-            <button class="ing__swap" type="button" aria-label="Cambiar ${ing.name.toLowerCase()}"
+            <button class="icon-btn" type="button" aria-label="Cambiar ${ing.name.toLowerCase()}"
                     @click=${() => openSheet({ kind: 'cambio', date, meal, dish: dish.id, ingredient: original })}>
-              <span>${iconSwap()}</span>
+              ${iconSwap()}
             </button>
           `
         : nothing}
@@ -76,53 +76,37 @@ export function plato(state: State, dish: Dish): TemplateResult {
   const extra = meal === 'comida' ? 'con una pieza de fruta' : 'con yogur griego y fruta';
   const when = date === state.today ? 'de hoy' : `del ${dayName(date)}`;
 
-  const picture = hasPhoto(dish.id);
-
   return html`
-    <section class="screen screen--plato ${picture ? 'screen--photo' : ''}">
-      ${picture
-        ? html`
-            <div class="plato-hero">
-              ${header(dish.id, dish.name, eaten)}
-              <button class="btn--back btn--back--float" type="button" aria-label="Volver"
-                      @click=${() => history.back()}>
-                ${iconBack()}
-              </button>
-            </div>
-          `
-        : html`
-            <button class="btn--back" type="button" aria-label="Volver" @click=${() => history.back()}>
-              ${iconBack()}
-            </button>
-          `}
+    <section class="screen screen--plato">
+      <button class="icon-btn" type="button" aria-label="Volver" @click=${() => history.back()}>
+        ${iconBack()}
+      </button>
 
-      <div class="hero">
-        ${picture
-          ? macroBar(dish.plate, `Reparto de ${dish.name.toLowerCase()}`)
-          : plate({ size: 256, shares: dish.plate, eaten, label: plateLabel(dish.name) })}
-        <p class="hero__label">${meal === 'comida' ? 'Comida' : 'Cena'} ${when}${eaten ? ', hecha' : ''}</p>
-        <h1 class="hero__name" style="font-size:40px">${dish.name}</h1>
-        <p class="hero__sub">${minutesText(dish.minutes)}, ${extra}</p>
+      <h1 class="screen__title" style="margin-top:16px">${dish.name}</h1>
+      <div class="meta" style="margin-top:8px">
+        ${groupDots(dish.plate)}
+        <span>
+          ${meal === 'comida' ? 'Comida' : 'Cena'} ${when}${eaten ? ', hecha' : ''} ·
+          ${minutesText(dish.minutes)}, ${extra}
+        </span>
       </div>
 
-      <h2 class="section-h">
-        Ingredientes
-        <span class="section-h__count">Pesos en seco y pelados</span>
-      </h2>
-      <div class="panel">
-        ${lines.map((line, i) =>
-          ingredientRow(state, dish, line, dish.lines[i]?.ingredient ?? line.ingredient, date, meal),
-        )}
+      <div class="section">
+        <span>Ingredientes</span>
+        <span class="section__count">Pesos en seco y pelados</span>
       </div>
+      ${lines.map((line, i) =>
+        ingredientRow(state, dish, line, dish.lines[i]?.ingredient ?? line.ingredient, date, meal),
+      )}
       ${glutenFree
         ? html`<p class="footnote">* Sin gluten: trigo sarraceno, arroz, maíz, avena sin gluten, quinoa y harinas de legumbres 100 %.</p>`
         : nothing}
 
-      <h2 class="section-h">
-        Cómo se hace
-        <span class="section-h__count">Receta sugerida</span>
-      </h2>
-      <ol class="panel panel--plain steps">
+      <div class="section">
+        <span>Cómo se hace</span>
+        <span class="section__count">Receta sugerida</span>
+      </div>
+      <ol class="steps">
         ${dish.recipe.map(
           (step, i) => html`
             <li class="step"><span class="step__n">${i + 1}</span><span>${step}</span></li>
@@ -130,15 +114,15 @@ export function plato(state: State, dish: Dish): TemplateResult {
         )}
       </ol>
 
-      <div class="bar bottombar">
-        <button class="btn--primary" type="button"
+      <div class="bottombar">
+        <button class="btn ${eaten ? 'btn--quiet' : ''}" type="button"
                 @click=${() =>
                   updateWeek((week) =>
                     eaten ? unmarkEaten(week, date, meal) : markEaten(week, date, meal),
                   )}>
           ${eaten ? 'Hecho' : `Marcar como ${meal}`}
         </button>
-        <a class="btn--icon" href="#/semana" aria-label="Cambiar el plato">${iconSwap()}</a>
+        <a class="icon-btn" href="#/semana" aria-label="Cambiar el plato">${iconSwap()}</a>
       </div>
     </section>
   `;

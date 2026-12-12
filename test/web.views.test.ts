@@ -51,7 +51,8 @@ test('Hoy shows the date, the five meals and the dish of the day', () => {
   }
   assert.match(text, /Comida de hoy/);
   assert.match(text, /Pasta caprese/, "Friday's lunch");
-  assert.match(text, /20 minutos, con una pieza de fruta/);
+  assert.match(text, /Comida de hoy · 20 min/, 'the meta line over the title');
+  assert.match(text, /Con una pieza de fruta/);
 });
 
 test('the legend lists the amounts by group', () => {
@@ -102,10 +103,9 @@ test('Semana lists the week, the grid and what is left', () => {
   const text = visibleText(semana(state()));
   assert.match(text, /Semana del 7 al 13 de diciembre/);
   assert.match(text, /Te quedan 14 platos/);
-  assert.match(text, /En gris, lo que ya has comido/);
+  assert.match(text, /Arriba comida, abajo cena/);
   assert.match(text, /Comidas/);
   assert.match(text, /Cenas/);
-  assert.match(text, /Sin plan, eliges tú/, 'the free dinner');
   assert.match(text, /Boloñesa/);
   assert.match(text, /7 por hacer/);
 });

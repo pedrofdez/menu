@@ -1,26 +1,49 @@
-// The small controls of the mockup: segmented control, switch, pills, tab bar.
+// The shared controls of the v3 design (redesign-handover.md §4): text tabs
+// instead of a segmented control, toggle lists instead of pills, link rows
+// instead of standalone buttons, and a flush frosted tab bar.
 
-import { html, nothing, type TemplateResult } from 'lit-html';
-import { iconBag, iconCalendar, iconCheck, iconJar, iconPlate } from './icons.ts';
+import { html, type TemplateResult } from 'lit-html';
+import {
+  iconBag,
+  iconCalendar,
+  iconCheck,
+  iconChevron,
+  iconJar,
+  iconPlate,
+  iconPlus,
+} from './icons.ts';
 import type { Route } from '../store.ts';
 
-export interface SegmentedOption<T extends string> {
+export interface TabOption<T extends string> {
   id: T;
   label: string;
+  /** Hoy strikes through the meals already eaten. */
+  done?: boolean;
 }
 
-export function segmented<T extends string>(
-  options: SegmentedOption<T>[],
+export interface TabsOptions {
+  /** White text over the photo on Hoy. */
+  dark?: boolean;
+  /** Spread across the width, for the five meals. */
+  spread?: boolean;
+  ariaLabel?: string;
+}
+
+export function tabs<T extends string>(
+  options: TabOption<T>[],
   selected: T,
   onPick: (id: T) => void,
-  ariaLabel = '',
+  settings: TabsOptions = {},
 ): TemplateResult {
+  const classes = ['tabs', settings.dark ? 'tabs--dark' : '', settings.spread ? 'tabs--spread' : '']
+    .filter(Boolean)
+    .join(' ');
   return html`
-    <div class="segmented" role="group" aria-label="${ariaLabel}">
+    <div class="${classes}" role="group" aria-label="${settings.ariaLabel ?? ''}">
       ${options.map(
         (option) => html`
-          <button class="segmented__option" type="button"
-                  aria-pressed="${option.id === selected}"
+          <button class="tabs__tab ${option.done ? 'tabs__tab--done' : ''}" type="button"
+                  aria-pressed="${String(option.id === selected)}"
                   @click=${() => onPick(option.id)}>${option.label}</button>
         `,
       )}
@@ -30,16 +53,45 @@ export function segmented<T extends string>(
 
 export function toggleSwitch(on: boolean, onChange: (on: boolean) => void, label: string): TemplateResult {
   return html`
-    <button class="switch" type="button" role="switch" aria-checked="${on}"
+    <button class="switch" type="button" role="switch" aria-checked="${String(on)}"
             aria-label="${label}" @click=${() => onChange(!on)}></button>
   `;
 }
 
-export function pill(label: string, on: boolean, onToggle: () => void): TemplateResult {
+export interface ToggleItem {
+  id: string;
+  label: string;
+  on: boolean;
+  onToggle: () => void;
+}
+
+/** A grid of text toggles: ✓ when it is there, + when it is not. */
+export function toggleList(items: ToggleItem[], columns: 2 | 3 = 2): TemplateResult {
   return html`
-    <button class="pill ${on ? 'pill--on' : ''}" type="button" aria-pressed="${on}" @click=${onToggle}>
-      ${on ? iconCheck() : nothing}${label}
-    </button>
+    <div class="toggles ${columns === 3 ? 'toggles--3' : ''}">
+      ${items.map(
+        (item) => html`
+          <button class="toggle" type="button" aria-pressed="${String(item.on)}" @click=${item.onToggle}>
+            <span>${item.label}</span>${item.on ? iconCheck() : iconPlus()}
+          </button>
+        `,
+      )}
+    </div>
+  `;
+}
+
+/** The last row of a list: an icon, where it goes, and how much is there. */
+export function linkRow(
+  icon: TemplateResult,
+  label: string,
+  meta: string,
+  href: string,
+): TemplateResult {
+  return html`
+    <a class="link-row" href="${href}">
+      ${icon}<span class="link-row__label">${label}</span>
+      <span class="link-row__meta">${meta}</span>${iconChevron()}
+    </a>
   `;
 }
 
@@ -58,12 +110,12 @@ const TABS: Tab[] = [
 
 export function tabbar(current: Route['name']): TemplateResult {
   return html`
-    <nav class="bar tabbar" aria-label="Secciones">
+    <nav class="tabbar" aria-label="Secciones">
       ${TABS.map(
         (tab) => html`
           <a class="tab ${tab.route === current ? 'tab--active' : ''}" href="#/${tab.route}"
              aria-current="${tab.route === current ? 'page' : 'false'}">
-            <span class="tab__icon">${tab.icon()}</span><span>${tab.label}</span>
+            ${tab.icon()}<span>${tab.label}</span>
           </a>
         `,
       )}
