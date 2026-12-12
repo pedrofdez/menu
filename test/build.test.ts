@@ -38,8 +38,6 @@ test('index.html only asks for files that exist', () => {
 test('the manifest installs the app on the Home Screen', () => {
   const manifest = JSON.parse(read('manifest.webmanifest')) as Record<string, unknown>;
   assert.equal(manifest['display'], 'standalone');
-  assert.equal(manifest['theme_color'], '#F3F4F1');
-  assert.equal(manifest['background_color'], '#F3F4F1');
   assert.equal(manifest['lang'], 'es');
   const icons = manifest['icons'] as { src: string; purpose?: string }[];
   assert.ok(icons.length >= 3);
@@ -74,4 +72,41 @@ test('the stylesheet carries the fonts and the tokens', () => {
 test('the plan is served as a static file and still parses', () => {
   const plan = loadPlan(JSON.parse(read('data/plan-nov26.json')));
   assert.equal(plan.dishes.length, 14);
+});
+
+// The Home Screen icons come from web/icons/source.png, not from a drawing
+// script any more. A PNG header is enough to check them: bytes 16–23 are the
+// size, byte 25 the colour type (6 and 4 carry alpha, which iOS composites on
+// black behind the icon).
+
+test('every icon is the size it claims, and none of them is transparent', () => {
+  const icons = new URL('../web/icons/', import.meta.url);
+  const expected: Record<string, number> = {
+    'apple-touch-icon.png': 180,
+    'icon-192.png': 192,
+    'icon-512.png': 512,
+    'icon-maskable-512.png': 512,
+    'source.png': 512,
+  };
+  for (const [name, size] of Object.entries(expected)) {
+    const png = readFileSync(new URL(name, icons));
+    assert.deepEqual([...png.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47], `${name} is not a PNG`);
+    assert.equal(png.readUInt32BE(16), size, `${name} width`);
+    assert.equal(png.readUInt32BE(20), size, `${name} height`);
+    assert.ok(png[25] !== 6 && png[25] !== 4, `${name} has an alpha channel`);
+  }
+});
+
+test('the splash screen is the colour the app actually is', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest')) as Record<string, string>;
+  const css = read('styles.css');
+  const bg = /--bg:\s*(#[0-9A-Fa-f]{6})/.exec(css)?.[1];
+  assert.equal(manifest['background_color'], bg);
+  assert.equal(manifest['theme_color'], bg);
+  assert.match(read('index.html'), new RegExp(`name="theme-color" content="${bg}"`, 'i'));
+});
+
+test('the icon source stays out of the build', () => {
+  assert.ok(!existsSync(new URL('icons/source.png', dist)), 'it would be precached for nothing');
+  assert.ok(existsSync(new URL('../web/icons/source.png', import.meta.url)), 'but it is in the repo');
 });

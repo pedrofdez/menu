@@ -20,7 +20,11 @@ async function main(): Promise<void> {
   // Static files, copied as they are.
   await cp(new URL('web/index.html', root), new URL('index.html', dist));
   await cp(new URL('web/manifest.webmanifest', root), new URL('manifest.webmanifest', dist));
-  await cp(new URL('web/icons/', root), new URL('icons/', dist), { recursive: true });
+  // source.png is what scripts/icons.sh cuts the icons from; it never ships.
+  await cp(new URL('web/icons/', root), new URL('icons/', dist), {
+    recursive: true,
+    filter: (from) => !from.endsWith('source.png'),
+  });
   await cp(new URL('web/fonts/', root), new URL('fonts/', dist), {
     recursive: true,
     filter: (source) => !source.endsWith('.css') && !source.endsWith('.gitkeep'),
