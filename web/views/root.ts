@@ -11,6 +11,7 @@ import { despensa } from './despensa.ts';
 import { compra } from './compra.ts';
 import { cambio } from './cambio.ts';
 import { mover } from './mover.ts';
+import { comidas } from './comidas.ts';
 import { setup } from './setup.ts';
 
 function missing(title: string, text: string): TemplateResult {
@@ -42,7 +43,9 @@ function screenFor(state: State): TemplateResult {
 
 function sheetFor(state: State): TemplateResult | typeof nothing_ {
   if (!state.sheet) return nothing_;
-  return state.sheet.kind === 'cambio' ? cambio(state, state.sheet) : mover(state, state.sheet);
+  if (state.sheet.kind === 'cambio') return cambio(state, state.sheet);
+  if (state.sheet.kind === 'comidas') return comidas(state);
+  return mover(state, state.sheet);
 }
 
 const nothing_ = html``;

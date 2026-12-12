@@ -254,40 +254,123 @@ svg { width: 22px; height: 22px; flex: none; }
 
 /* --- Hoy ------------------------------------------------------------------- */
 
-.hero { position: relative; margin: 0 calc(var(--gutter) * -1); }
-.hero__photo {
+/* The header: one page per meal, swiped sideways, with the controls floating
+   over them on their own glass layer (hoy-header-handover.md). */
+.head { position: relative; margin: 0 calc(var(--gutter) * -1); }
+
+.meal-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.meal-track::-webkit-scrollbar { display: none; }
+.meal-track:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+
+.meal-page { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.meal-page__media { position: relative; height: 330px; }
+.meal-page__photo {
   display: block;
   width: 100%;
-  height: 330px;
+  height: 100%;
   object-fit: cover;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent 100%);
 }
-.hero__shade {
+/* A meal with no picture: its plate, where the photo would be. */
+.meal-page__plate { height: 100%; display: grid; place-items: center; }
+.meal-page__dim {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 200px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, .62), rgba(0, 0, 0, .22) 68%, rgba(0, 0, 0, 0));
+  height: 90px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .25), rgba(0, 0, 0, 0));
   pointer-events: none;
 }
-.hero__top {
+.meal-page__text { position: relative; padding: 0 var(--gutter); margin-top: 20px; }
+
+.hints {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.hints button { font-size: 12px; color: var(--text2); }
+
+/* The controls sit above the pages and do not scroll with them. */
+.head__controls {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: calc(var(--safe-top) + 18px);
-  color: #fff;
+  top: calc(var(--safe-top) + 16px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
 }
-.hero__top .screen__date { color: rgba(255, 255, 255, .85); }
-.hero__top .screen__title { color: #fff; }
-.hero__tabs { margin-top: 12px; }
-/* The plate drawing stands in when a meal has no photo. */
-.hero--plate { display: grid; place-items: center; height: 330px; margin: 0; }
+.head__controls > * { pointer-events: auto; }
 
-.hero__title { margin-top: 24px; display: flex; align-items: flex-start; gap: 12px; }
-.hero__title .icon-btn { margin-top: 2px; }
+.pill-glass {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px 0 18px;
+  border-radius: 22px;
+  color: #fff;
+  background: rgba(0, 0, 0, .30);
+  border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.pill-glass__meal { font: 600 18px/1 var(--title); letter-spacing: -0.015em; }
+.pill-glass__date { font-size: 13px; opacity: .85; }
+.pill-glass svg { width: 16px; height: 16px; }
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  background: rgba(0, 0, 0, .30);
+  border: 1px solid rgba(255, 255, 255, .22);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+.pager__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .6);
+  transition: width .18s;
+}
+.pager__dot--on { width: 18px; background: #fff; }
+
+/* A meal with no picture has nothing to float over, so the glass goes light. */
+.head__controls--plain .pill-glass,
+.head__controls--plain .pager {
+  background: var(--fill);
+  color: var(--text);
+  border-color: var(--line);
+}
+.head__controls--plain .pager__dot { background: var(--fill-strong); }
+.head__controls--plain .pager__dot--on { background: var(--text); }
+
+/* Without backdrop-filter the glass has to carry its own dimming. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .pill-glass, .pager { background: rgba(0, 0, 0, .55); }
+}
+
+.hero__title { display: flex; align-items: flex-start; gap: 12px; }
 .hero__title > div { flex: 1; min-width: 0; }
+.hero__title .icon-btn { margin-top: 2px; }
 .hero__name {
   font: 600 30px/1.08 var(--title);
   letter-spacing: -0.015em;
@@ -443,6 +526,16 @@ svg { width: 22px; height: 22px; flex: none; }
 /* --- misc ---------------------------------------------------------------------- */
 
 .loading { padding: 40vh 0; text-align: center; color: var(--text2); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .tag {
   font-size: 11px;
   font-weight: 650;

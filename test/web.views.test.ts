@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dish } from '../core/plan.ts';
-import { markEaten, setEarlyTraining, setOption, setSwap } from '../core/week.ts';
-import { parseRoute, routeHref, type State } from '../web/store.ts';
+import { dayOrder, markEaten, setEarlyTraining, setOption, setSwap, type Meal } from '../core/week.ts';
+import { getState, init, openSheet, parseRoute, routeHref, set, type State } from '../web/store.ts';
 import { hoy, mealView } from '../web/views/hoy.ts';
 import { semana } from '../web/views/semana.ts';
 import { plato } from '../web/views/plato.ts';
+import { view } from '../web/views/root.ts';
 import { plate } from '../web/ui/plate.ts';
 import * as icons from '../web/ui/icons.ts';
 import { AT, FRIDAY, WEEK, freshWeek, pantryWith, plan } from './helpers.ts';
@@ -43,16 +44,19 @@ test('routes parse and build back', () => {
   assert.equal(routeHref({ name: 'plato', dish: 'bolonesa', date: '2026-12-07' }), '#/plato/bolonesa/2026-12-07');
 });
 
-test('Hoy shows the date, the five meals and the dish of the day', () => {
+test('Hoy heads with the meal pill, the short date and the dish of the day', () => {
   const text = visibleText(hoy(state()));
-  assert.match(text, /Viernes, 11 de diciembre/);
-  for (const meal of ['Desayuno', 'Almuerzo', 'Comida', 'Merienda', 'Cena']) {
-    assert.match(text, new RegExp(meal), `${meal} is missing from the row`);
-  }
-  assert.match(text, /Comida de hoy/);
+  // The pill carries the meal and the day; the date line and the <h1> are gone
+  // from view (hoy-header-handover.md §1).
+  assert.match(text, /Comida Hoy, viernes 11/);
+  assert.doesNotMatch(text, /Viernes, 11 de diciembre/);
   assert.match(text, /Pasta caprese/, "Friday's lunch");
-  assert.match(text, /Comida de hoy · 20 min/, 'the meta line over the title');
+  assert.match(text, /20 min/, 'the kicker over the title');
   assert.match(text, /Con una pieza de fruta/);
+  // Every meal of the day is a page in the track.
+  for (const meal of ['Desayuno', 'Almuerzo', 'Comida', 'Merienda', 'Cena']) {
+    assert.match(text, new RegExp(meal), `${meal} is missing from the track`);
+  }
 });
 
 test('the legend lists the amounts by group', () => {
@@ -69,11 +73,11 @@ test('the legend lists the amounts by group', () => {
 
 test('Hoy says when a meal is done, and when he trains early', () => {
   const eaten = visibleText(hoy(state({ week: markEaten(freshWeek(), FRIDAY, 'comida', AT) })));
-  assert.match(eaten, /Comida, hecho/);
+  assert.match(eaten, /Hecho/, 'the kicker replaces the minutes');
 
   const early = state({ week: setEarlyTraining(freshWeek(), FRIDAY, true, AT), meal: 'almuerzo' });
   const text = visibleText(hoy(early));
-  assert.match(text, /Almuerzo antes de entrenar/);
+  assert.match(text, /Antes de entrenar/);
   assert.match(text, /Almuerzo antes de entrenar, desayuno después/, 'the switch hint');
   // The almuerzo plate now comes first in the row.
   const order = renderToText(hoy(early));
@@ -219,4 +223,58 @@ test('the plate paints with real colours, not var() in a presentation attribute'
   assert.doesNotMatch(markup, /fill="var\(/);
   assert.doesNotMatch(markup, /stroke="var\(/);
   assert.match(markup, /style="fill:var\(--veg\)/);
+});
+
+// The Hoy header: a glass pill and page dots over a track of meal pages
+// (hoy-header-handover.md §§1–4, §6).
+
+test('the header has one dot per meal, and exactly one is current', () => {
+  const html = renderToText(hoy(state()));
+  const order = dayOrder(FRIDAY, freshWeek());
+  assert.equal(html.match(/class="pager__dot /g)?.length, order.length);
+  assert.equal(html.match(/pager__dot--on/g)?.length, 1);
+});
+
+test('the meal tabs are gone, and the page heading is only for screen readers', () => {
+  const html = renderToText(hoy(state()));
+  assert.doesNotMatch(html, /tabs--dark/, 'the white tabs over the photo are gone');
+  assert.match(html, /<h1 class="sr-only">Hoy<\/h1>/, 'the heading stays for screen readers');
+  assert.doesNotMatch(html, /screen__title/, 'nothing draws the big "Hoy" any more');
+});
+
+test('the hints point at the meals either side, and stop at the ends', () => {
+  // Every meal is a page in the track, so the hints are checked page by page.
+  const pages = renderToText(hoy(state())).split('<article class="meal-page"').slice(1);
+  assert.equal(pages.length, dayOrder(FRIDAY, freshWeek()).length);
+  assert.doesNotMatch(pages[0] as string, /←/, 'nothing before the first meal');
+  assert.match(pages[0] as string, /→/);
+  assert.match(pages[pages.length - 1] as string, /←/);
+  assert.doesNotMatch(pages[pages.length - 1] as string, /→/, 'nothing after the last meal');
+
+  const middle = visibleText(hoy(state({ meal: 'comida' })));
+  assert.match(middle, /← Almuerzo/);
+  assert.match(middle, /Merienda →/);
+});
+
+test('every meal of the day is a page in the track, each with its own picture', () => {
+  const html = renderToText(hoy(state()));
+  const order = dayOrder(FRIDAY, freshWeek());
+  assert.equal(html.match(/class="meal-page"/g)?.length, order.length);
+  assert.match(html, /loading="eager"/, 'the meal being shown');
+  assert.match(html, /loading="lazy"/, 'the ones either side');
+});
+
+test('the pill opens the meals of the day, and picking one goes there', () => {
+  init(state());
+  openSheet({ kind: 'comidas' });
+  assert.deepEqual(getState().sheet, { kind: 'comidas' });
+
+  const sheetText = visibleText(view(getState()));
+  assert.match(sheetText, /Las comidas de hoy/);
+  assert.match(sheetText, /Merienda/);
+  assert.match(sheetText, /Pasta caprese/, 'each row names the meal and the dish');
+
+  set({ meal: 'cena', sheet: null });
+  assert.equal(getState().meal, 'cena');
+  assert.equal(getState().sheet, null);
 });

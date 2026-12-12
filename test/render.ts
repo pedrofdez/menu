@@ -18,7 +18,8 @@ function isResult(value: unknown): value is LitResult {
 
 export function renderToText(value: unknown): string {
   if (value === null || value === undefined || typeof value === 'boolean') return '';
-  if (typeof value === 'function') return '';
+  // lit's `nothing` is a symbol, and String() would print "Symbol(lit-nothing)".
+  if (typeof value === 'function' || typeof value === 'symbol') return '';
   if (Array.isArray(value)) return value.map(renderToText).join('');
   if (isResult(value)) {
     let out = '';

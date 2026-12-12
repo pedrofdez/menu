@@ -110,6 +110,12 @@ export function formatLong(date: IsoDate): string {
   return `${capitalise(dayName(date))}, ${dayOfMonth(date)} de ${monthName(date)}`;
 }
 
+/** 'Hoy, sábado 12' on the day itself, 'Lunes 14' on any other — the meal pill. */
+export function formatShort(date: IsoDate, todayDate?: IsoDate): string {
+  const day = `${dayName(date)} ${dayOfMonth(date)}`;
+  return date === todayDate ? `Hoy, ${day}` : capitalise(day);
+}
+
 /** 'Semana del 7 al 13 de diciembre', with both months when the week straddles one. */
 export function formatWeekRange(week: WeekKey): string {
   const days = weekDays(week);

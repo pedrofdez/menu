@@ -64,3 +64,7 @@ export const iconRecipe = (): TemplateResult =>
     <path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14H6.5A1.5 1.5 0 0 0 5 19.5z" />
     <path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19" />
   `);
+
+/** The chevron of the meal pill: it opens the meals of the day. */
+export const iconChevronDown = (): TemplateResult =>
+  stroke(svg`<path d="M6 9.5l6 6 6-6" />`);

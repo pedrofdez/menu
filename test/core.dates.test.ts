@@ -6,6 +6,7 @@ import {
   dayName,
   daysBetween,
   formatLong,
+  formatShort,
   formatWeekRange,
   isInWeek,
   joinSpanish,
@@ -78,4 +79,10 @@ test('days are named relative to today, and lists join with "y"', () => {
   assert.equal(joinSpanish(['hoy']), 'hoy');
   assert.equal(joinSpanish(['hoy', 'mañana']), 'hoy y mañana');
   assert.equal(joinSpanish(['hoy', 'sábado', 'domingo']), 'hoy, sábado y domingo');
+});
+
+test('the short date names the day, and says so when it is today', () => {
+  assert.equal(formatShort('2026-12-12', '2026-12-12'), 'Hoy, sábado 12');
+  assert.equal(formatShort('2026-12-14', '2026-12-12'), 'Lunes 14');
+  assert.equal(formatShort('2026-12-14'), 'Lunes 14', 'no today, no "Hoy"');
 });

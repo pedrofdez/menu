@@ -32,7 +32,12 @@ export interface MoverSheet {
   day: number;
 }
 
-export type Sheet = CambioSheet | MoverSheet;
+/** The meals of the day, opened from the pill on Hoy. */
+export interface ComidasSheet {
+  kind: 'comidas';
+}
+
+export type Sheet = CambioSheet | MoverSheet | ComidasSheet;
 
 export interface State {
   plan: Plan;
