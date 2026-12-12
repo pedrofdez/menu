@@ -12,6 +12,7 @@ const PHOTOS = new Set([
   'almuerzo',
   'arroz-cubana',
   'bolonesa',
+  'burger-cabra',
   'contramuslo-boniato',
   'desayuno',
   'dorada-tzatziki',

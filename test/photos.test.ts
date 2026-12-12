@@ -56,11 +56,11 @@ test('the photos are JPEGs a phone can open on mobile data', () => {
   }
 });
 
-test('the dishes still without a photo are the ones we know about', () => {
+test('every dish has its photo', () => {
   const have = new Set(files.map((file) => file.replace(/\.jpg$/, '')));
   const missing = plan.dishes
     .filter((dish) => dish.id !== 'libre' && !have.has(dish.id))
     .map((dish) => dish.id);
-  // 'libre' is a night off, so it never gets one.
-  assert.deepEqual(missing, ['burger-cabra'], 'photo added? then shorten this list');
+  // 'libre' is a night off, so it is the only one that never gets one.
+  assert.deepEqual(missing, [], 'a dish with no photo falls back to the plate circle');
 });
