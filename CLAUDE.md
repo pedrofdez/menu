@@ -1,7 +1,9 @@
 # Plan nutricional app
 
-The full brief is in PLAN.md. Read it before any task and work phase by phase
-(section 11), ticking tasks off as you finish them.
+The full brief is in PLAN.md, which is deliberately not in the repository: it
+names people and the server, so it lives in the working copy only. Read it
+before any task and work phase by phase (section 11), ticking tasks off as you
+finish them.
 
 - No React, no ORM, no Docker.
 - Runtime deps allowed: `lit-html`, `idb-keyval`, `@simplewebauthn/browser`,

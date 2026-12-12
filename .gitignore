@@ -4,3 +4,6 @@ dist/
 *.db-shm
 *.db-wal
 .DS_Store
+
+# The brief stays in the working copy: it names people and the server.
+PLAN.md
