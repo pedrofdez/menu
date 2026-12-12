@@ -4,18 +4,40 @@ One Node process behind Caddy on the Hetzner VPS. No Docker.
 
 ## Once, as root
 
+`$DEPLOY_USER` is whoever runs `scripts/deploy.sh` over SSH: they own the
+releases, and the `plan` service user only reads them.
+
 ```sh
 useradd --system --home /var/lib/plan --shell /usr/sbin/nologin plan
 install -d -o plan -g plan -m 750 /var/lib/plan
-install -d -o root -g root -m 755 /srv/plan /srv/plan/releases
+install -d -o "$DEPLOY_USER" -g "$DEPLOY_USER" -m 755 /srv/plan /srv/plan/releases
 install -d -m 700 /etc/plan
 install -m 600 deploy/env.example /etc/plan/env   # then edit it
 install -m 644 deploy/plan.service /etc/systemd/system/plan.service
 systemctl daemon-reload && systemctl enable --now plan
 ```
 
-Add `deploy/Caddyfile.snippet` to the Caddyfile (adjusting the domain) and
-`systemctl reload caddy`.
+## Caddy, one file per site
+
+This box may serve other things on other subdomains, so the app does not own
+the Caddyfile. Once, as root:
+
+```sh
+install -d -m 0755 /etc/caddy/sites
+printf '\nimport /etc/caddy/sites/*.caddy\n' >> /etc/caddy/Caddyfile
+```
+
+Then install `deploy/Caddyfile.snippet` as `/etc/caddy/sites/<domain>.caddy`
+with the real domain in it, and:
+
+```sh
+caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+```
+
+Every other site on the box is another file in that directory; nothing here
+touches them. The rest of the app is namespaced the same way: the `plan` user,
+`/srv/plan`, `/var/lib/plan`, `/etc/plan`, the `plan*` units, and an API that
+listens on 127.0.0.1 only.
 
 ## Every release
 

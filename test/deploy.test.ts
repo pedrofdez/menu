@@ -17,6 +17,11 @@ test('deploy.sh is valid bash, strict, and can roll back', () => {
   assert.match(sh, /set -euo pipefail/);
   assert.match(sh, /rolling back/, 'a failed health check has to undo the switch');
   assert.match(sh, /ln -sfn '\$previous'/, 'and point the symlink back');
+  // `readlink -f` answers with the path it was given even when nothing is
+  // there, which once pointed current at itself and left the service in a
+  // restart loop.
+  assert.doesNotMatch(sh, /readlink -f/, 'readlink -f cannot tell "no release yet" apart');
+  assert.match(sh, /\[ -d '\$previous' \]/, 'only roll back to a release that is still there');
   assert.match(sh, /npm ci --omit=dev/);
   assert.match(sh, /tail -n \+\$\(\(KEEP \+ 1\)\)/, 'old releases are pruned');
   // eslint-disable-next-line no-bitwise
@@ -66,6 +71,10 @@ test('Caddy proxies to the port the server listens on, and serves the built app'
   assert.match(caddy, /handle \/healthz/);
   assert.match(caddy, /root \* \/srv\/plan\/current\/dist/);
   assert.match(caddy, /header \/sw\.js Cache-Control "no-cache"/, 'or the app can never update');
+  // The box serves other subdomains, so the site is a drop-in file, not the
+  // whole Caddyfile.
+  assert.match(caddy, /\/etc\/caddy\/sites\//, 'say where it is installed');
+  assert.match(read('deploy/README.md'), /import \/etc\/caddy\/sites\/\*\.caddy/);
 });
 
 test('the deploy README says how to do the parts a script cannot', () => {

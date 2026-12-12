@@ -1,4 +1,11 @@
-# Include from the main Caddyfile, or paste it in. Caddy gets the certificate.
+# One file per site, so the next thing on this box does not collide with this
+# one. Install it as /etc/caddy/sites/<domain>.caddy, with the real domain in
+# place of plan.example.com, and make sure /etc/caddy/Caddyfile ends with:
+#
+#   import /etc/caddy/sites/*.caddy
+#
+# Then: caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
+
 plan.example.com {
 	encode zstd gzip
 
@@ -16,6 +23,7 @@ plan.example.com {
 		header /sw.js Cache-Control "no-cache"
 		header /index.html Cache-Control "no-cache"
 		header /fonts/* Cache-Control "public, max-age=31536000, immutable"
+		header /photos/* Cache-Control "public, max-age=604800"
 		file_server
 	}
 }

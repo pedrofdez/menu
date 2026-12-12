@@ -2,11 +2,13 @@
 # Build here, ship to the VPS, flip the symlink, check /healthz, roll back if it
 # fails. Keeps the last five releases (PLAN.md section 10).
 #
-#   PLAN_HOST=plan@vps.example.com PLAN_HEALTH=https://plan.example.com/healthz \
-#     scripts/deploy.sh
+#   PLAN_HOST=vps PLAN_HEALTH=https://plan.example.com/healthz scripts/deploy.sh
 #
-# The plan user needs to restart the service without a password:
-#   plan ALL=(root) NOPASSWD: /bin/systemctl restart plan
+# PLAN_HOST is an ssh target whose user owns /srv/plan (the service itself runs
+# as 'plan' and only reads from there).
+#
+# That user needs to restart the service without a password:
+#   <user> ALL=(root) NOPASSWD: /usr/bin/systemctl restart plan
 
 set -euo pipefail
 
@@ -32,7 +34,10 @@ rsync --archive --quiet scripts/backup.ts "$HOST:$target/scripts/"
 rsync --archive --quiet package.json package-lock.json "$HOST:$target/"
 ssh "$HOST" "cd '$target' && npm ci --omit=dev --no-audit --no-fund"
 
-previous="$(ssh "$HOST" "readlink -f '$BASE/current' 2>/dev/null || true")"
+# readlink without -f: empty when there is no symlink yet, so the first deploy
+# knows it has nothing to roll back to. With -f it answers with the path it was
+# given, and the rollback points current at itself.
+previous="$(ssh "$HOST" "readlink '$BASE/current' 2>/dev/null || true")"
 
 echo "==> switching to $release"
 ssh "$HOST" "ln -sfn '$target' '$BASE/current' && sudo systemctl restart plan"
@@ -50,11 +55,11 @@ done
 
 if [ -z "$ok" ]; then
   echo "==> FAILED: rolling back" >&2
-  if [ -n "$previous" ]; then
+  if [ -n "$previous" ] && ssh "$HOST" "[ -d '$previous' ]"; then
     ssh "$HOST" "ln -sfn '$previous' '$BASE/current' && sudo systemctl restart plan"
     echo "==> back on $(basename "$previous")" >&2
   else
-    echo "==> nothing to roll back to" >&2
+    echo "==> nothing to roll back to: the release stays, the service is down" >&2
   fi
   exit 1
 fi
