@@ -6,7 +6,9 @@
   "description": "Plan nutricional: single-user web app for the November 2026 nutrition plan",
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.ts",
+    "dev": "node scripts/dev.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
