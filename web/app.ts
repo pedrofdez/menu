@@ -9,6 +9,7 @@ import { emptyPantry } from '../core/pantry.ts';
 import { api, authState } from './api.ts';
 import { createSaver, indexedDb, loadSaved } from './persist.ts';
 import { createSync } from './sync.ts';
+import { cacheShell } from './shell.ts';
 import { getState, init, parseRoute, set, subscribe } from './store.ts';
 import { view } from './views/root.ts';
 
@@ -139,10 +140,14 @@ async function boot(): Promise<void> {
       if (getState().auth === 'in') await sync.pull();
     })();
   });
+}
 
-  if ('serviceWorker' in navigator) {
-    addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'));
-  }
+if ('serviceWorker' in navigator) {
+  cacheShell({
+    readyState: document.readyState,
+    onLoad: (run) => addEventListener('load', run, { once: true }),
+    register: () => void navigator.serviceWorker.register('/sw.js'),
+  });
 }
 
 void boot();
