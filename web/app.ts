@@ -11,6 +11,7 @@ import { createSaver, indexedDb, loadSaved } from './persist.ts';
 import { createSync } from './sync.ts';
 import { cacheShell } from './shell.ts';
 import { getState, init, parseRoute, set, subscribe } from './store.ts';
+import { authScreen, setupToken } from './views/setup.ts';
 import { view } from './views/root.ts';
 
 function mount(root: HTMLElement): void {
@@ -100,17 +101,9 @@ async function boot(): Promise<void> {
 
   // Where does the server stand? Not reachable is not an error: the phone has
   // its own copy and the app works without signal.
-  const state = await authState();
-  if (!state) {
-    set({ auth: 'local' });
-  } else if (!state.registered) {
-    set({ auth: 'setup' });
-  } else if (!state.signedIn) {
-    set({ auth: 'login' });
-  } else {
-    set({ auth: 'in' });
-    await pullOnce();
-  }
+  const screen = authScreen(await authState(), setupToken(location.search) !== null);
+  set({ auth: screen });
+  if (screen === 'in') await pullOnce();
 
   addEventListener('hashchange', () => {
     set({ route: parseRoute(location.hash), sheet: null, choice: null });

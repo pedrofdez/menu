@@ -21,7 +21,11 @@ CREATE TABLE IF NOT EXISTS credential (
   public_key BLOB NOT NULL,
   counter    INTEGER NOT NULL,
   transports TEXT,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  -- The setup token this passkey was registered with, hashed. Rotating
+  -- SETUP_TOKEN is what reopens registration after a lost phone; an empty
+  -- hash means "unknown", which keeps registration closed.
+  setup_token_hash TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS session (

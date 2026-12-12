@@ -3,6 +3,7 @@
 
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -238,4 +239,59 @@ test('once a passkey exists, registration is closed', async () => {
   const login = await call('POST', '/api/auth/login/options', { body: {} });
   assert.equal(login.status, 200);
   assert.equal(login.body.allowCredentials[0].id, 'cred-1');
+});
+
+// A lost phone takes its passkey with it. PLAN.md section 7 says registration
+// reopens when SETUP_TOKEN is rotated, and section 13 counts that as the way
+// back in; the one-time link itself must not work twice.
+
+function registeredWith(token: string): void {
+  app.db.prepare('DELETE FROM credential').run();
+  app.db
+    .prepare(
+      `INSERT INTO credential (id, public_key, counter, transports, created_at, setup_token_hash)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      'cred-2',
+      new Uint8Array([4, 5, 6]),
+      0,
+      '[]',
+      new Date().toISOString(),
+      createHash('sha256').update(token).digest('hex'),
+    );
+}
+
+test('the setup link cannot be used a second time', async () => {
+  registeredWith('the-setup-token');
+  const again = await call('POST', '/api/auth/register/options', { body: { token: 'the-setup-token' } });
+  assert.equal(again.status, 403);
+  assert.deepEqual(again.body, { error: 'already registered' });
+});
+
+test('rotating the setup token reopens registration', async () => {
+  registeredWith('the-setup-token');
+  const rotated = createApp({
+    dbPath: join(dir, 'test.db'),
+    rpId: 'localhost',
+    origin: 'http://localhost',
+    setupToken: 'a-brand-new-token',
+    secureCookies: false,
+  });
+  await new Promise<void>((resolve) => rotated.server.listen(0, '127.0.0.1', resolve));
+  const port = (rotated.server.address() as AddressInfo).port;
+  const ask = (token: string): Promise<Response> =>
+    fetch(`http://127.0.0.1:${port}/api/auth/register/options`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token }),
+    });
+
+  assert.equal((await ask('the-setup-token')).status, 403, 'the old link is dead');
+  const open = await ask('a-brand-new-token');
+  assert.equal(open.status, 200, 'the new token lets the new phone in');
+  assert.ok((await open.json()).challenge);
+
+  rotated.server.close();
+  rotated.db.close();
 });

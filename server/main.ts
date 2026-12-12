@@ -12,6 +12,7 @@ import {
   endSession,
   hasCredential,
   readSession,
+  registrationOpen,
   registrationOptions,
   sessionCookie,
   tokenMatches,
@@ -72,15 +73,15 @@ export function createApp(config: Config): { server: Server; db: Db } {
 
   router.add('POST', '/api/auth/register/options', async (ctx) => {
     const body = (await ctx.json()) as Body | undefined;
-    if (hasCredential(db)) return error(403, 'already registered');
     if (!tokenMatches(body?.token, config.setupToken)) return error(403, 'bad setup token');
+    if (!registrationOpen(db, config)) return error(403, 'already registered');
     return json(await registrationOptions(db, config));
   });
 
   router.add('POST', '/api/auth/register/verify', async (ctx) => {
     const body = (await ctx.json()) as Body | undefined;
-    if (hasCredential(db)) return error(403, 'already registered');
     if (!tokenMatches(body?.token, config.setupToken)) return error(403, 'bad setup token');
+    if (!registrationOpen(db, config)) return error(403, 'already registered');
     if (!(await verifyRegistration(db, config, body?.response))) return error(400, 'could not verify');
     return {
       status: 200,

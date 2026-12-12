@@ -4,7 +4,7 @@
 
 import { html, nothing, type TemplateResult } from 'lit-html';
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser';
-import { api } from '../api.ts';
+import { api, type AuthState } from '../api.ts';
 import { set, type State } from '../store.ts';
 
 /** The one-time link is ?setup=<SETUP_TOKEN>. */
@@ -12,13 +12,54 @@ export function setupToken(search: string): string | null {
   return new URLSearchParams(search).get('setup');
 }
 
+/**
+ * Which screen a launch opens on. A setup link always means "make a passkey",
+ * even when the server already has one: that is the lost phone being replaced
+ * after SETUP_TOKEN was rotated (PLAN.md section 7). An unreachable server is
+ * not an error, the phone has its own copy.
+ */
+export function authScreen(
+  server: AuthState | null,
+  setupLink: boolean,
+): 'local' | 'setup' | 'login' | 'in' {
+  if (!server) return 'local';
+  if (server.signedIn) return 'in';
+  if (!server.registered || setupLink) return 'setup';
+  return 'login';
+}
+
+/**
+ * The browser explains a failed passkey in English, in spec language ("the
+ * operation either timed out or was not allowed"), so it is said in Spanish
+ * here. @simplewebauthn keeps the DOMException's own name, with the original
+ * under `cause`.
+ */
+export function authMessage(cause: unknown): string {
+  const inner = cause instanceof Error ? (cause as { cause?: unknown }).cause : null;
+  const name = inner instanceof Error ? inner.name : cause instanceof Error ? cause.name : '';
+  switch (name) {
+    case 'NotAllowedError':
+    case 'AbortError':
+      return 'No se ha usado ninguna llave. O lo has cancelado, o este iPhone no tiene la de este plan.';
+    case 'InvalidStateError':
+      return 'Este iPhone ya tiene una llave para este plan. Entra con Face ID.';
+    case 'SecurityError':
+      return 'La dirección no coincide con la del servidor.';
+    case 'NotSupportedError':
+      return 'Este navegador no puede crear llaves.';
+    case 'TypeError':
+      return 'No se ha podido hablar con el servidor.';
+    default:
+      return 'No se ha podido completar. Inténtalo otra vez.';
+  }
+}
+
 async function withBusy(run: () => Promise<void>): Promise<void> {
   set({ authBusy: true, authError: null });
   try {
     await run();
   } catch (cause) {
-    const message = cause instanceof Error ? cause.message : 'No se ha podido completar';
-    set({ authError: message });
+    set({ authError: authMessage(cause) });
   } finally {
     set({ authBusy: false });
   }
@@ -28,7 +69,13 @@ export async function createPasskey(token: string): Promise<void> {
   await withBusy(async () => {
     const options = await api('POST', '/api/auth/register/options', { token });
     if (options.status !== 200) {
-      set({ authError: 'El enlace de configuración ya no vale.' });
+      // A refused link is a dead end on the Home Screen, where the address
+      // cannot be edited, so the login screen takes over from here.
+      set(
+        options.status === 403
+          ? { auth: 'login', authError: 'Ese enlace ya no vale. Entra con la llave de este iPhone.' }
+          : { authError: 'No se ha podido empezar. Inténtalo otra vez.' },
+      );
       return;
     }
     const attestation = await startRegistration({ optionsJSON: options.body as never });

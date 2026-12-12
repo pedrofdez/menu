@@ -2,7 +2,7 @@
 // exists and the request carries SETUP_TOKEN; after that it is Face ID
 // (PLAN.md section 7).
 
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -31,18 +31,39 @@ interface CredentialRow {
   public_key: Uint8Array;
   counter: number;
   transports: string | null;
+  setup_token_hash: string;
 }
 
 const ms = (minutes: number): number => minutes * 60_000;
 
 export function storedCredential(db: Db): CredentialRow | undefined {
-  return db.prepare('SELECT id, public_key, counter, transports FROM credential LIMIT 1').get() as
+  return db
+    .prepare('SELECT id, public_key, counter, transports, setup_token_hash FROM credential LIMIT 1')
+    .get() as
     | CredentialRow
     | undefined;
 }
 
 export function hasCredential(db: Db): boolean {
   return storedCredential(db) !== undefined;
+}
+
+function tokenHash(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/**
+ * Registration is open while no passkey exists, and again once SETUP_TOKEN has
+ * been rotated: a lost phone is re-registered by putting a new token in
+ * /etc/plan/env (PLAN.md sections 7 and 13). The one-time link cannot be
+ * replayed, because the passkey remembers the token that made it. A passkey
+ * with no remembered token stays closed; the database is the only way back.
+ */
+export function registrationOpen(db: Db, config: AuthConfig): boolean {
+  const credential = storedCredential(db);
+  if (!credential) return true;
+  if (credential.setup_token_hash === '') return false;
+  return credential.setup_token_hash !== tokenHash(config.setupToken);
 }
 
 /** Constant time, so the token cannot be guessed a character at a time. */
@@ -158,14 +179,20 @@ async function runRegistration(
   });
   if (!result.verified || !result.registrationInfo) return false;
   const credential = result.registrationInfo.credential;
+  // One person, one passkey: a new one replaces the old, and the old phone's
+  // session goes with it.
+  db.prepare('DELETE FROM credential').run();
+  db.prepare('DELETE FROM session').run();
   db.prepare(
-    'INSERT INTO credential (id, public_key, counter, transports, created_at) VALUES (?, ?, ?, ?, ?)',
+    `INSERT INTO credential (id, public_key, counter, transports, created_at, setup_token_hash)
+     VALUES (?, ?, ?, ?, ?, ?)`,
   ).run(
     credential.id,
     credential.publicKey,
     credential.counter,
     JSON.stringify(credential.transports ?? []),
     now(),
+    tokenHash(config.setupToken),
   );
   return true;
 }
